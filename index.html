@@ -209,6 +209,38 @@
   .donut-leg b{font-weight:600;}
   .chart-leg{display:flex;gap:14px;justify-content:center;font-size:12.5px;color:var(--soft);margin-top:4px;}
   .chart-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
+  .ac-wrap{position:relative;}
+  .ac-list{
+    position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;
+    background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+    box-shadow:0 10px 24px rgba(31,42,39,0.14);overflow:hidden;
+  }
+  .ac-item{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;
+    padding:12px 8px 12px 14px;text-align:left;font-size:16px;color:var(--ink);border-bottom:1px solid var(--line-soft);}
+  .ac-item:last-child{border-bottom:none;}
+  .ac-item:active{background:#F5F7F6;}
+  .ac-item .an{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ac-item .an b{color:var(--green);}
+  .ac-item .ax{color:var(--faint);font-size:15px;padding:2px 8px;}
+  .bank-link{width:100%;border:1.5px dashed var(--line);background:#F7F9F8;color:var(--green);border-radius:14px;
+    padding:11px 12px;font-size:14px;font-weight:600;text-align:left;margin-bottom:14px;}
+  #bkText{width:100%;font-family:var(--font);font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:14px;resize:vertical;min-height:130px;outline:none;}
+  #bkText:focus{border-color:var(--green);}
+  .file-btn{display:block;text-align:center;border:1.5px dashed var(--green);color:var(--green);border-radius:16px;padding:18px;font-size:16px;font-weight:700;cursor:pointer;}
+  .file-btn input{display:none;}
+  .bk-row{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;}
+  .bk-row.off{opacity:.55;}
+  .bk-chk{width:22px;height:22px;margin-top:8px;accent-color:var(--green);flex-shrink:0;}
+  .bk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+  .bk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .bk-date{font-family:var(--font);font-size:15px;padding:7px 8px;border:1.5px solid var(--line);border-radius:10px;max-width:150px;}
+  .bk-type{border:none;border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:700;}
+  .bk-type.income{background:var(--inc-bg);color:var(--inc);}
+  .bk-type.expense{background:var(--exp-bg);color:var(--exp);}
+  .bk-amt{margin-left:auto;font-size:17px;}
+  .bk-amt.income{color:var(--inc);} .bk-amt.expense{color:var(--exp);}
+  .bk-note,.bk-cat{width:100%;font-family:var(--font);font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);}
+  .bk-dup{color:#B07A1E;font-size:12.5px;}
   .chk{display:flex;align-items:center;gap:10px;font-size:15px;margin:0 2px 14px;}
   .chk input{width:22px;height:22px;accent-color:var(--green);}
 
@@ -524,7 +556,10 @@
     <div class="card" id="pLogin">
       <div class="field">
         <label for="authUsername">ឈ្មោះអ្នកប្រើ</label>
-        <input type="text" id="authUsername" autocomplete="username" autocapitalize="none" placeholder="ឧ. linda_hmv">
+        <div class="ac-wrap">
+          <input type="text" id="authUsername" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ឧ. linda_hmv">
+          <div class="ac-list" id="userSuggest" hidden></div>
+        </div>
       </div>
       <div class="field">
         <label for="authPin">លេខកូដ</label>
@@ -602,6 +637,7 @@
       <div class="title-row">
         <h1 class="app-title">សៀវភៅចំណូលចំណាយ</h1>
         <span class="title-btns">
+          <button type="button" class="icon-chip" data-go="bank" aria-label="យកពីធនាគារ">🏦</button>
           <button type="button" class="icon-chip" data-go="search" aria-label="ស្វែងរក">🔍</button>
           <button type="button" class="user-chip" data-go="settings" aria-label="គណនី និងការកំណត់">👤 <span id="homeUser"></span> ⚙️</button>
         </span>
@@ -665,6 +701,7 @@
     <!-- FORM -->
     <section class="view" id="view-form">
       <div class="card">
+        <button type="button" class="bank-link" id="fBankLink" data-go="bank">🏦 យកពីធនាគារ ABA / ACLEDA (Telegram ឬ Statement) ›</button>
         <div class="field" style="margin-bottom:12px" id="fCatField">
           <label>ប្រភេទ</label>
           <div class="cat-pick" id="fCatPick"></div>
@@ -805,6 +842,31 @@
         <span>📅 តាមខែ</span><span class="fold-tg" id="yFoldTg">បង្ហាញ ▸</span>
       </button>
       <div class="card" id="yList" style="padding:6px 12px" hidden></div>
+    </section>
+
+    <!-- BANK IMPORT -->
+    <section class="view" id="view-bank">
+      <div class="seg" id="bkMode" style="margin-bottom:12px">
+        <button type="button" data-m="paste" class="on">📋 សារ Telegram</button>
+        <button type="button" data-m="file">📄 ឯកសារ Statement</button>
+      </div>
+      <div class="card" id="bkPaste">
+        <div class="mini-label" style="margin:0 2px 8px">Copy សារជូនដំណឹងពី Telegram (ABA / ACLEDA) ហើយ Paste នៅទីនេះ — អាច Paste ច្រើនសារក្នុងពេលតែមួយ</div>
+        <textarea id="bkText" rows="6" placeholder="ឧ. $5.00 paid by ... on Dec 02, 2026 ... at COFFEE SHOP. Trx. ID: 123456789"></textarea>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" class="btn ghost" id="bkClip">📋 Paste</button>
+          <button type="button" class="btn" id="bkRead">🔍 អាន</button>
+        </div>
+      </div>
+      <div class="card" id="bkFileBox" hidden>
+        <div class="mini-label" style="margin:0 2px 10px">ទាញយក Statement ពី ABA Mobile ឬ ACLEDA Mobile (Excel, CSV ឬ PDF) ហើយជ្រើសនៅទីនេះ</div>
+        <label class="file-btn"><input type="file" id="bkFile" accept=".csv,.xlsx,.xls,.pdf,.txt,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">📄 ជ្រើសឯកសារ</label>
+        <div id="bkFileName" class="mini-label" style="margin-top:8px"></div>
+      </div>
+      <div class="sec-label" id="bkRevHead" hidden><span id="bkCount"></span><button type="button" class="text-btn" id="bkAll">ជ្រើសទាំងអស់</button></div>
+      <div id="bkList"></div>
+      <button type="button" class="btn" id="bkImport" hidden style="margin-top:6px"></button>
+      <div class="mini-label" style="text-align:center;margin-top:14px">🔒 សារ និងឯកសារ ត្រូវបានអានតែនៅក្នុងទូរស័ព្ទប៉ុណ្ណោះ — មានតែប្រតិបត្តិការដែលអ្នកចុចបញ្ចូលទើបត្រូវរក្សាទុក</div>
     </section>
 
     <!-- SEARCH -->
@@ -1225,7 +1287,7 @@ function pushSettings(){
     try{
       await apiCall("saveSettings", { username: currentUser.username, token: currentUser.token,
         settings: { cats: userCats, notes: customNotes, hidden: hiddenNotes, goals: goalTargets, rate: KHR_RATE,
-                    budgets, recurring } });
+                    budgets, recurring, bankRules } });
     }catch(e){ console.error("saveSettings failed", e); }
   }, 600);
 }
@@ -1240,6 +1302,7 @@ function applyServerSettings(st){
   if(Number(st.rate) > 0){ KHR_RATE = Number(st.rate); lsSet(RATE_KEY, String(KHR_RATE)); }
   if(st.budgets) lsSet(userKey(BUDGET_KEY), JSON.stringify(st.budgets));
   if(Array.isArray(st.recurring)) lsSet(userKey(RECUR_KEY), JSON.stringify(st.recurring));
+  if(st.bankRules) lsSet(userKey(BANK_RULES_KEY), JSON.stringify(st.bankRules));
 }
 const ucat = type => (userCats[type] = userCats[type] || { added: [], hidden: [] });
 function catsFor(type){
@@ -1284,10 +1347,11 @@ function loadUserNotes(){
   budgets = readJSON(userKey(BUDGET_KEY));
   try { recurring = JSON.parse(lsGet(userKey(RECUR_KEY)) || "[]") || []; } catch(e){ recurring = []; }
   if(!Array.isArray(recurring)) recurring = [];
+  bankRules = readJSON(userKey(BANK_RULES_KEY));
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
-  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY].forEach(base=>{
+  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY].forEach(base=>{
     const v = lsGet(base + "__" + oldName);
     if(v !== null){ lsSet(base + "__" + newName, v); lsDel(base + "__" + oldName); }
   });
@@ -1360,9 +1424,51 @@ $("toForgot").addEventListener("click", ()=>{
   ($("fgUser").value ? $("fgPhone") : $("fgUser")).focus();
 });
 
+/* ===== ឈ្មោះដែលធ្លាប់ចូលលើទូរស័ព្ទនេះ — បង្ហាញភ្លាមពេលវាយអក្សរទី ១ ===== */
+const KNOWN_USERS_KEY = "tracker_known_users_v1";
+function knownUsers(){
+  try { const l = JSON.parse(lsGet(KNOWN_USERS_KEY) || "[]"); return Array.isArray(l) ? l : []; } catch(e){ return []; }
+}
+function rememberUser(name){
+  name = String(name || "").trim().toLowerCase();
+  if(!name) return;
+  lsSet(KNOWN_USERS_KEY, JSON.stringify([name, ...knownUsers().filter(n => n !== name)].slice(0, 20)));
+}
+function forgetUser(name){
+  lsSet(KNOWN_USERS_KEY, JSON.stringify(knownUsers().filter(n => n !== name)));
+}
+function renderUserSuggest(){
+  const box = $("userSuggest");
+  const q = $("authUsername").value.trim().toLowerCase();
+  const list = q ? knownUsers().filter(n => n.includes(q) && n !== q)
+                     .sort((a,b)=> (b.startsWith(q) - a.startsWith(q))) : [];
+  box.innerHTML = "";
+  box.hidden = !list.length;
+  list.slice(0, 6).forEach(n=>{
+    const i = n.indexOf(q);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ac-item";
+    b.innerHTML = `<span>👤</span><span class="an">${esc(n.slice(0,i))}<b>${esc(n.slice(i, i + q.length))}</b>${esc(n.slice(i + q.length))}</span><span class="ax" aria-label="លុបចេញពីបញ្ជី">✕</span>`;
+    // pointerdown → ជ្រើសមុនពេល input បាត់ focus
+    b.addEventListener("pointerdown", ev=>{
+      ev.preventDefault();
+      if(ev.target.closest(".ax")){ forgetUser(n); renderUserSuggest(); return; }
+      $("authUsername").value = n;
+      box.hidden = true;
+      $("authPin").focus();
+    });
+    box.appendChild(b);
+  });
+}
+$("authUsername").addEventListener("input", renderUserSuggest);
+$("authUsername").addEventListener("focus", renderUserSuggest);
+$("authUsername").addEventListener("blur", ()=> setTimeout(()=> $("userSuggest").hidden = true, 150));
+
 function enterApp(username, r){
   currentUser = { username: (r.username || username).toLowerCase(), token: r.token || "" };
   lsSet(SESSION_KEY, JSON.stringify(currentUser));
+  rememberUser(currentUser.username);
   entries = r.entries || [];
   applyServerSettings(r.settings);
   ["authPin","setupPin","setupPin2","fgPin","fgPin2"].forEach(id => $(id).value = "");
@@ -1439,6 +1545,7 @@ async function tryRestoreSession(){
   if(!raw) return;
   let saved;
   try { saved = JSON.parse(raw); } catch(e){ lsDel(SESSION_KEY); return; }
+  rememberUser(saved.username);   // អ្នកដែលធ្លាប់ចូលពីមុន
   $("authUsername").value = saved.username || "";
   if(!saved.token){
     // ធ្លាប់ចូលលើទូរស័ព្ទនេះ មុនពេលមានលេខកូដ → បើគណនីមិនទាន់មានលេខកូដ បើកផ្ទាំងកំណត់ភ្លាម
@@ -1453,6 +1560,7 @@ async function tryRestoreSession(){
     const r = await apiCall("login", { username: saved.username, token: saved.token });
     if(r.success){
       currentUser = saved;
+      rememberUser(saved.username);
       entries = r.entries || [];
       // បានកែពេលគ្មានអ៊ីនធឺណិត ហើយមិនទាន់ផ្ញើ → ប្រើទិន្នន័យក្នុងទូរស័ព្ទ ហើយផ្ញើឡើង
       const cached = readCache();
@@ -1518,8 +1626,8 @@ function showApp(){
 }
 
 /* ================= ប្តូរទំព័រ ================= */
-const VIEW_SECTION = { search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
-const VIEW_TITLE = { search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
+const VIEW_SECTION = { bank:"bank", search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
+const VIEW_TITLE = { bank:"យកពីធនាគារ", search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
 
 function showView(v, push = true){
   if(!VIEW_SECTION[v]) v = "home";
@@ -1689,6 +1797,7 @@ function renderForm(){
   const db = (form.cat === DEBT_CAT);
   const ev = (form.cat === EVENT_CAT);
   $("fCatField").hidden = sv || db || ev;
+  $("fBankLink").hidden = sv || db || ev || !!form.id;
   $("fSaveMode").hidden = !sv;
   $("fEventMode").hidden = !ev || !eventHasIncome([...form.chips][0] || "") || !!form.depOf;
   // កក់ / បង់ពេញ — សម្រាប់ចាយលើកម្មវិធី
@@ -2650,7 +2759,9 @@ $("changeUser").addEventListener("click", async ()=>{
     const r = await apiCall("changeUsername", { username: currentUser.username, token: currentUser.token, newUsername: t });
     if(!r.success){ alert(r.message || "មិនអាចប្តូរបានទេ"); return; }
     const oldName = currentUser.username;
+    forgetUser(currentUser.username);
     currentUser.username = r.newUsername || t.toLowerCase();
+    rememberUser(currentUser.username);
     if(r.token) currentUser.token = r.token;
     moveUserNotes(oldName, currentUser.username);
     lsSet(SESSION_KEY, JSON.stringify(currentUser));
@@ -2684,7 +2795,7 @@ $("pinSave").addEventListener("click", ()=> busy($("pinSave"), async ()=>{
 function forceLogout(){
   const name = currentUser ? currentUser.username : "";
   currentUser = null;
-  customNotes = {}; hiddenNotes = {}; goalTargets = {}; userCats = {}; budgets = {}; recurring = [];
+  customNotes = {}; hiddenNotes = {}; goalTargets = {}; userCats = {}; budgets = {}; recurring = []; bankRules = {}; bankRows = [];
   entries = [];
   lsSet(SESSION_KEY, JSON.stringify({ username: name }));   // ចងចាំឈ្មោះ តែមិនចងចាំ token
   history.replaceState(null, "", location.pathname + location.search);
@@ -2700,7 +2811,7 @@ $("logout").addEventListener("click", ()=>{
   hiddenNotes = {};
   goalTargets = {};
   userCats = {};
-  budgets = {}; recurring = [];
+  budgets = {}; recurring = []; bankRules = {}; bankRows = [];
   entries = [];
   lsDel(SESSION_KEY);
   history.replaceState(null, "", location.pathname + location.search);
@@ -2970,6 +3081,379 @@ $("qType").addEventListener("click", e=>{
   qType = b.dataset.t;
   document.querySelectorAll("#qType button").forEach(x => x.classList.toggle("on", x === b));
   renderSearch();
+});
+
+/* ================= 🏦 យកពីធនាគារ (ABA / ACLEDA) =================
+   ១) Paste សារជូនដំណឹង Telegram  ២) ឯកសារ Statement (Excel / CSV / PDF)
+   អានតែក្នុងទូរស័ព្ទ → ពិនិត្យ/កែ → បញ្ចូល ; e.bankRef ការពារការបញ្ចូលស្ទួន */
+const BANK_RULES_KEY = "tracker_bank_rules_v1";
+let bankRules = {};       // {ឈ្មោះ/ហាង (lowercase): {type, cat}} — ចងចាំប្រភេទដែលអ្នកជ្រើស
+const saveBankRules = () => { lsSet(userKey(BANK_RULES_KEY), JSON.stringify(bankRules)); pushSettings(); };
+let bankRows = [];
+
+const BANK_KEYWORD_CATS = [
+  [/ptt|total ?energ|caltex|sokimex|tela|chevron|petro|fuel|gas station|សាំង|ប្រេង/i, "ធ្វើដំណើរ/សាំង"],
+  [/grab|passapp|tada|taxi|bus|car rent|parking|ចំណត/i, "ធ្វើដំណើរ/សាំង"],
+  [/edc|electric|ppwsa|water supply|wsa|ភ្លើង|អគ្គិសនី|ទឹកស្អាត/i, "អគ្គិសនី/ទឹក/អ៊ីនធឺណិត"],
+  [/cellcard|smart ?axiata|smart\b|metfone|seatel|ezecom|opennet|sinet|internet|top ?up|អ៊ីនធឺណិត|កាតទូរស័ព្ទ/i, "អគ្គិសនី/ទឹក/អ៊ីនធឺណិត"],
+  [/pharma|pharmacy|clinic|hospital|ឱសថ|ពេទ្យ|មន្ទីរពេទ្យ/i, "សុខភាព"],
+  [/cafe|coffee|amazon|starbucks|brown|tube|koi|restaurant|food|kfc|lotteria|pizza|bbq|bakery|mart|aeon|lucky|chip mong|makro|supermarket|7-?eleven|circle k|ភេសជ្ជៈ|ម្ហូប|អាហារ|ផ្សារ/i, "អាហារ"],
+  [/school|university|tuition|book|សាលា|សិក្សា/i, "សិក្សា"],
+  [/rent|landlord|ជួលផ្ទះ/i, "ជួលផ្ទះ/ក្រុមហ៊ុន"],
+  [/fashion|cloth|shoe|zando|uniqlo|សម្លៀកបំពាក់/i, "សម្លៀកបំពាក់"],
+  [/cinema|legend|major|netflix|spotify|game|ភាពយន្ត/i, "កម្សាន្ត"]
+];
+
+function loadScriptOnce(src){
+  return new Promise((ok, fail)=>{
+    if(document.querySelector('script[src="' + src + '"]')) return ok();
+    const s = document.createElement("script");
+    s.src = src; s.onload = ()=> ok(); s.onerror = ()=> fail(new Error("load " + src));
+    document.head.appendChild(s);
+  });
+}
+const enDigits = t => String(t || "").replace(/[០-៩]/g, d => "0123456789"["០១២៣៤៥៦៧៨៩".indexOf(d)]);
+const MONTHS3 = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, sept:9, oct:10, nov:11, dec:12 };
+const KM_MONTH_IDX = name => KM_MONTHS.findIndex(m => name.includes(m)) + 1;
+function ymd(y, m, d){
+  y = +y; m = +m; d = +d;
+  if(y < 100) y += 2000;
+  if(!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return "";
+  return y + "-" + String(m).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+}
+// ស្វែងរកថ្ងៃខែក្នុងអត្ថបទ (dd-mm-yyyy, yyyy-mm-dd, "Nov 20, 2026", "20 Nov 2026", "២០ វិច្ឆិកា ២០២៦" ...)
+function findDate(text){
+  const t = enDigits(text);
+  let m;
+  if((m = t.match(/\b(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/))) return ymd(m[1], m[2], m[3]);
+  if((m = t.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})\b/))) return ymd(m[3], m[2], m[1]);
+  m = t.match(/\b(\d{1,2})[-\s]([A-Za-z]{3,9})[-\s,]*(\d{2,4})?\b/);
+  if(m && MONTHS3[m[2].slice(0,3).toLowerCase()])
+    return ymd(m[3] || todayStr().slice(0,4), MONTHS3[m[2].slice(0,3).toLowerCase()], m[1]);
+  if((m = t.match(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?\b/)) && MONTHS3[m[1].slice(0,3).toLowerCase()])
+    return ymd(m[3] || todayStr().slice(0,4), MONTHS3[m[1].slice(0,3).toLowerCase()], m[2]);
+  if((m = t.match(/(\d{1,2})\s*(?:ខែ)?\s*(មករា|កុម្ភៈ|មីនា|មេសា|ឧសភា|មិថុនា|កក្កដា|សីហា|កញ្ញា|តុលា|វិច្ឆិកា|ធ្នូ)\s*(?:ឆ្នាំ)?\s*(\d{4})?/)))
+    return ymd(m[3] || todayStr().slice(0,4), KM_MONTH_IDX(m[2]), m[1]);
+  return "";
+}
+// ចំនួនលុយ + រូបិយប័ណ្ណ (រំលង សមតុល្យ / Balance)
+function findAmount(text){
+  let t = enDigits(text).replace(/(?:available\s+|ledger\s+)?bal(?:ance)?\.?\s*[:=]?\s*(?:USD|KHR|\$|៛)?\s*[\d,]+(?:\.\d+)?\s*(?:USD|KHR|៛|riels?)?/ig, " ")
+                        .replace(/សមតុល្យ[^\n\d]*[\d,]+(?:\.\d+)?\s*(?:USD|KHR|៛|រៀល)?/g, " ");
+  const re = /(?:(USD|KHR|\$|៛|R)\s?([\d][\d,]*(?:\.\d+)?))|(?:([\d][\d,]*(?:\.\d+)?)\s?(USD|KHR|\$|៛|riels?|រៀល|ដុល្លារ))/ig;
+  let m;
+  while((m = re.exec(t))){
+    const cur = (m[1] || m[4] || "").toUpperCase();
+    const num = parseFloat((m[2] || m[3]).replace(/,/g, ""));
+    if(!(num > 0)) continue;
+    const khr = /KHR|៛|^R$|RIEL|រៀល/.test(cur);
+    return { amount: num, currency: khr ? "KHR" : "USD" };
+  }
+  return null;
+}
+function findDirection(text){
+  const t = text.toLowerCase();
+  if(/received|credited|\bcredit\b|incoming|deposit(ed)?|cash ?in|refund|បានទទួល|ទទួលបាន|ទទួល|ប្រាក់ចូល/.test(t)) return "income";
+  if(/\bpaid\b|payment|debited|\bdebit\b|\bsent\b|transferr?ed to|transfer to|withdraw|purchase|cash ?out|bill|ទូទាត់|បង់|ផ្ទេរទៅ|ផ្ទេរប្រាក់ទៅ|ដកប្រាក់|ប្រាក់ចេញ/.test(t)) return "expense";
+  if(/\bfrom\b|ពី\s/.test(t)) return "income";
+  return "expense";
+}
+function findParty(text){
+  const t = text.replace(/\s+/g, " ");
+  const pats = [
+    /(?:merchant|ហាង|ទីតាំង)\s*[:：]\s*([^,.\n|]{2,40})/i,
+    /\bat\s+([A-Za-z0-9][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|$))/i,
+    /\b(?:from|by)\s+([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\bat\b|\btrx\b|\bto\b|$))/i,
+    /\bto\s+([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|$))/i,
+    /\bfor\s+(?:bill\s+payment\s+|payment\s+)?([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|\bbal|$))/i,
+    /(?:ពី|ទៅ|ឈ្មោះ)\s*([^\s,.\d០-៩][^,.\n|]{0,30}?)(?=\s*(?:នៅ|ថ្ងៃ|លេខ|តាម|,|\.|\n|$))/
+  ];
+  for(const p of pats){
+    const m = t.match(p);
+    if(m && !/^(your|account|acc|card|aba|acleda|the)\b/i.test(m[1].trim())) return m[1].trim().replace(/\s+\*+\d*$/, "");
+  }
+  return "";
+}
+function findRef(text){
+  const m = text.match(/(?:trx\.?\s*id|transaction\s*(?:id|no\.?)|ref(?:erence)?(?:\s*no\.?)?|txn\s*(?:id)?|apv|លេខប្រតិបត្តិការ)\s*[:#.]?\s*([A-Z0-9\-]{5,})/i);
+  return m ? m[1].toUpperCase() : "";
+}
+function hashText(t){
+  let h = 5381; t = String(t);
+  for(let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+function guessCat(type, party, text){
+  const key = (party || "").toLowerCase();
+  const rule = key && bankRules[type + "|" + key];
+  const cats = catsFor(type);
+  if(rule && cats.includes(rule)) return rule;
+  if(type === "expense"){
+    const hit = BANK_KEYWORD_CATS.find(([re]) => re.test(party + " " + text));
+    if(hit && cats.includes(hit[1])) return hit[1];
+  } else if(/salary|payroll|ប្រាក់ខែ/i.test(text) && cats.includes("ប្រាក់ខែ")) return "ប្រាក់ខែ";
+  return cats.includes("ផ្សេងៗ") ? "ផ្សេងៗ" : cats[cats.length - 1];
+}
+function makeRow(o){
+  const type = o.type || "expense";
+  const ref = o.ref ? "ref:" + o.ref : "h:" + hashText([o.date, o.amount, o.currency, type, (o.raw || o.note || "").replace(/\s+/g," ").trim()].join("|"));
+  const dup = entries.some(e => e.bankRef === ref);
+  const maybe = !dup && entries.some(e => e.date === o.date && Number(e.amount) === Number(o.amount) && (e.currency || "USD") === o.currency && e.type === type);
+  return { date: o.date || todayStr(), type, amount: o.amount, currency: o.currency, note: (o.note || "").slice(0, 80),
+           party: o.party || "", cat: guessCat(type, o.party || "", o.raw || o.note || ""), ref, dup, maybe, on: !dup && !maybe };
+}
+
+/* ---- ១) សារ Telegram ---- */
+function parseBankText(text){
+  text = String(text || "").replace(/\r/g, "");
+  let chunks = text.split(/\n\s*\n+/).map(c => c.trim()).filter(Boolean);
+  // សារជាប់គ្នាគ្មានបន្ទាត់ទទេ → បំបែកតាមបន្ទាត់ដែលមានទាំងលុយ
+  if(chunks.length === 1){
+    const lines = chunks[0].split("\n").filter(l => l.trim());
+    const withAmt = lines.filter(l => findAmount(l));
+    if(withAmt.length > 1 && withAmt.length === lines.filter(l => findAmount(l) && (findDate(l) || /paid|received|credited|debited|ទទួល|ទូទាត់|ផ្ទេរ/i.test(l))).length) chunks = withAmt;
+  }
+  const rows = [];
+  chunks.forEach(c=>{
+    const a = findAmount(c);
+    if(!a) return;
+    const type = findDirection(c), party = findParty(c);
+    rows.push(makeRow({ date: findDate(c) || todayStr(), type, amount: a.amount, currency: a.currency,
+      party, note: party || c.split("\n")[0].slice(0, 60), ref: findRef(c), raw: c }));
+  });
+  return rows;
+}
+
+/* ---- ២) Statement Excel / CSV ---- */
+const H = {
+  date: /date|កាលបរិច្ឆេទ|ថ្ងៃ/i,
+  desc: /description|details?|narrative|remark|particular|transaction|memo|purpose|ពិពណ៌នា|ព័ត៌មាន|ចំណាំ|ប្រតិបត្តិការ/i,
+  debit: /debit|withdraw|money ?out|paid ?out|\bdr\b|ដក|ចេញ/i,
+  credit: /credit|deposit|money ?in|paid ?in|\bcr\b|ដាក់|ចូល/i,
+  amount: /amount|ចំនួន|ទឹកប្រាក់/i,
+  cur: /currency|ccy|រូបិយ/i,
+  ref: /ref|trx|txn|transaction ?(id|no)|លេខ/i,
+  bal: /balance|សមតុល្យ/i
+};
+function cellDate(v){
+  if(v instanceof Date && !isNaN(v)) return v.getFullYear() + "-" + String(v.getMonth()+1).padStart(2,"0") + "-" + String(v.getDate()).padStart(2,"0");
+  if(typeof v === "number" && v > 20000 && v < 80000){ const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0,10); }
+  return findDate(String(v || ""));
+}
+const num = v => typeof v === "number" ? v : parseFloat(enDigits(String(v || "")).replace(/[^\d.\-]/g, "")) || 0;
+function rowsFromTable(table, fileCur){
+  let hi = -1, col = {};
+  for(let i = 0; i < Math.min(table.length, 25); i++){
+    const r = (table[i] || []).map(x => String(x == null ? "" : x));
+    const c = {};
+    r.forEach((h, j)=>{
+      if(!h) return;
+      if(c.date === undefined && H.date.test(h) && !/value date/i.test(h) || (c.date === undefined && /posting date|trans.*date/i.test(h))) c.date = j;
+      else if(c.bal === undefined && H.bal.test(h)) c.bal = j;
+      else if(c.debit === undefined && H.debit.test(h)) c.debit = j;
+      else if(c.credit === undefined && H.credit.test(h)) c.credit = j;
+      else if(c.amount === undefined && H.amount.test(h)) c.amount = j;
+      else if(c.cur === undefined && H.cur.test(h)) c.cur = j;
+      else if(c.ref === undefined && H.ref.test(h)) c.ref = j;
+      else if(c.desc === undefined && H.desc.test(h)) c.desc = j;
+    });
+    if(c.date !== undefined && (c.debit !== undefined || c.credit !== undefined || c.amount !== undefined)){ hi = i; col = c; break; }
+  }
+  if(hi < 0) return null;
+  const headerText = (table[hi] || []).join(" ") + " " + table.slice(0, hi).map(r => (r || []).join(" ")).join(" ");
+  const defCur = fileCur || (/KHR|៛|riel/i.test(headerText) ? "KHR" : "USD");
+  const out = [];
+  table.slice(hi + 1).forEach(r=>{
+    if(!r) return;
+    const date = cellDate(r[col.date]);
+    if(!date) return;
+    let amount = 0, type = "expense";
+    const dr = col.debit !== undefined ? Math.abs(num(r[col.debit])) : 0;
+    const cr = col.credit !== undefined ? Math.abs(num(r[col.credit])) : 0;
+    if(dr > 0){ amount = dr; type = "expense"; }
+    else if(cr > 0){ amount = cr; type = "income"; }
+    else if(col.amount !== undefined){ const v = num(r[col.amount]); amount = Math.abs(v); type = v < 0 ? "expense" : findDirection(String(r[col.desc] || "")) ; if(v > 0 && col.debit === undefined && /-/.test(String(r[col.amount]))) type = "expense"; }
+    if(!(amount > 0)) return;
+    const desc = String(col.desc !== undefined ? r[col.desc] || "" : r.filter((x, j) => j !== col.date && typeof x === "string").join(" ")).trim();
+    const cur = col.cur !== undefined && /KHR|៛|riel/i.test(String(r[col.cur])) ? "KHR" : col.cur !== undefined && /USD|\$/i.test(String(r[col.cur])) ? "USD" : defCur;
+    const party = findParty(desc) || desc.slice(0, 40);
+    out.push(makeRow({ date, type, amount, currency: cur, party, note: party || desc.slice(0, 60),
+      ref: col.ref !== undefined ? String(r[col.ref] || "").trim() : findRef(desc), raw: desc }));
+  });
+  return out;
+}
+async function parseSheetFile(file){
+  await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+  // CSV → អានជាអត្ថបទ (កុំឲ្យ 02-12-2026 ក្លាយជា ១២ កុម្ភៈ) ; Excel → ថ្ងៃខែពិត
+  const wb = /\.csv$|\.txt$/i.test(file.name) || /csv|text\/plain/.test(file.type)
+    ? XLSX.read(await file.text(), { type: "string", raw: true })
+    : XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+  const fileCur = /khr|riel/i.test(file.name) ? "KHR" : /usd/i.test(file.name) ? "USD" : "";
+  let rows = [];
+  wb.SheetNames.forEach(n=>{
+    const table = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" });
+    const r = rowsFromTable(table, fileCur);
+    if(r) rows = rows.concat(r);
+  });
+  return rows;
+}
+
+/* ---- ២) Statement PDF ---- */
+async function parsePdfFile(file){
+  await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const table = [];
+  let cols = null;   // ទីតាំង x នៃជួរឈរ (ពីបន្ទាត់ header)
+  for(let p = 1; p <= pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const lines = {};
+    tc.items.forEach(it=>{
+      if(!it.str.trim()) return;
+      const y = Math.round(it.transform[5] / 3) * 3;
+      (lines[y] = lines[y] || []).push({ x: it.transform[4], s: it.str.trim() });
+    });
+    Object.keys(lines).map(Number).sort((a,b)=> b - a).forEach(y=>{
+      const items = lines[y].sort((a,b)=> a.x - b.x);
+      const text = items.map(i => i.s).join(" ");
+      if(!cols && H.date.test(text) && (H.debit.test(text) || H.credit.test(text) || H.amount.test(text))){
+        cols = {};
+        items.forEach(i=>{
+          if(H.debit.test(i.s)) cols.debit = i.x; else if(H.credit.test(i.s)) cols.credit = i.x;
+          else if(H.bal.test(i.s)) cols.bal = i.x; else if(H.amount.test(i.s)) cols.amount = i.x;
+        });
+        return;
+      }
+      const date = findDate(items[0].s) || findDate(items.slice(0,3).map(i => i.s).join(" "));
+      if(!date) return;
+      const nums = items.filter(i => /^-?[\d,]+\.\d{2}$/.test(enDigits(i.s).replace(/[$៛]/g, "")));
+      if(!nums.length) return;
+      const words = items.filter(i => !nums.includes(i) && !findDate(i.s)).map(i => i.s).join(" ");
+      let amount = 0, type = "";
+      if(cols && (cols.debit !== undefined || cols.credit !== undefined)){
+        nums.forEach(n=>{
+          const near = Object.entries(cols).sort((a,b)=> Math.abs(a[1] - n.x) - Math.abs(b[1] - n.x))[0][0];
+          if(near === "debit" && !amount){ amount = num(n.s); type = "expense"; }
+          if(near === "credit" && !amount){ amount = num(n.s); type = "income"; }
+        });
+      }
+      if(!amount){
+        const first = nums.length > 1 ? nums[0] : nums[0];
+        amount = Math.abs(num(first.s));
+        type = /-/.test(first.s) || /\bdr\b|debit/i.test(text) ? "expense" : /\bcr\b|credit/i.test(text) ? "income" : findDirection(words);
+      }
+      if(!(amount > 0)) return;
+      table.push({ date, type, amount: Math.abs(amount), words, text });
+    });
+  }
+  const fileCur = /khr|riel/i.test(file.name) ? "KHR" : "";
+  return table.map(r=>{
+    const a = findAmount(r.text);
+    const party = findParty(r.words) || r.words.slice(0, 40);
+    return makeRow({ date: r.date, type: r.type, amount: r.amount, currency: fileCur || (a ? a.currency : "USD"),
+      party, note: party, ref: findRef(r.text), raw: r.text });
+  });
+}
+
+/* ---- ទំព័រ ---- */
+function renderBankRows(){
+  const list = $("bkList");
+  list.innerHTML = "";
+  const n = bankRows.filter(r => r.on).length;
+  $("bkRevHead").hidden = !bankRows.length;
+  $("bkCount").textContent = "រកឃើញ " + khNum(bankRows.length) + " · ជ្រើស " + khNum(n);
+  $("bkImport").hidden = !bankRows.length;
+  $("bkImport").textContent = "✅ បញ្ចូល " + khNum(n) + " ប្រតិបត្តិការ";
+  $("bkImport").disabled = !n;
+  bankRows.forEach((r, i)=>{
+    const d = document.createElement("div");
+    d.className = "bk-row" + (r.on ? "" : " off");
+    d.innerHTML = `
+      <input type="checkbox" class="bk-chk"${r.on ? " checked" : ""} aria-label="ជ្រើស">
+      <div class="bk-main">
+        <div class="bk-top">
+          <input type="date" class="bk-date" value="${r.date}">
+          <button type="button" class="bk-type ${r.type}">${r.type === "income" ? "＋ ចំណូល" : "－ ចំណាយ"}</button>
+          <b class="bk-amt ${r.type}">${fmtAmt(r.amount, r.currency)}</b>
+        </div>
+        <input type="text" class="bk-note" placeholder="ចំណាំ">
+        <select class="bk-cat">${catsFor(r.type).map(c => `<option${c === r.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        ${r.dup ? `<small class="bk-dup">⚠️ បានបញ្ចូលរួចហើយ</small>` : r.maybe ? `<small class="bk-dup">⚠️ ប្រហែលមានរួចហើយ (ថ្ងៃ និងចំនួនដូចគ្នា)</small>` : ""}
+      </div>`;
+    d.querySelector(".bk-note").value = r.note;
+    d.querySelector(".bk-chk").addEventListener("change", ev=>{ r.on = ev.target.checked; renderBankRows(); });
+    d.querySelector(".bk-date").addEventListener("change", ev=>{ r.date = ev.target.value || r.date; });
+    d.querySelector(".bk-note").addEventListener("input", ev=>{ r.note = ev.target.value; });
+    d.querySelector(".bk-cat").addEventListener("change", ev=>{ r.cat = ev.target.value; });
+    d.querySelector(".bk-type").addEventListener("click", ()=>{
+      r.type = r.type === "income" ? "expense" : "income";
+      r.cat = guessCat(r.type, r.party, r.note);
+      renderBankRows();
+    });
+    list.appendChild(d);
+  });
+}
+function setBankRows(rows, emptyMsg){
+  bankRows = rows || [];
+  renderBankRows();
+  if(!bankRows.length) $("bkList").innerHTML = `<div class="empty">${emptyMsg}</div>`;
+  else setTimeout(()=> $("bkRevHead").scrollIntoView({ block: "start", behavior: "smooth" }), 50);
+}
+$("bkMode").addEventListener("click", e=>{
+  const b = e.target.closest("button");
+  if(!b) return;
+  document.querySelectorAll("#bkMode button").forEach(x => x.classList.toggle("on", x === b));
+  $("bkPaste").hidden = b.dataset.m !== "paste";
+  $("bkFileBox").hidden = b.dataset.m !== "file";
+});
+$("bkClip").addEventListener("click", async ()=>{
+  try{ $("bkText").value = await navigator.clipboard.readText(); $("bkRead").click(); }
+  catch(e){ $("bkText").focus(); toast("ចុចឲ្យជាប់ក្នុងប្រអប់ ហើយជ្រើស Paste"); }
+});
+$("bkRead").addEventListener("click", ()=>{
+  const t = $("bkText").value.trim();
+  if(!t){ $("bkText").focus(); return; }
+  setBankRows(parseBankText(t), "រកមិនឃើញចំនួនលុយក្នុងសារទេ — សូមពិនិត្យថាបាន Copy សារពេញ");
+});
+$("bkFile").addEventListener("change", async ev=>{
+  const f = ev.target.files && ev.target.files[0];
+  if(!f) return;
+  $("bkFileName").textContent = "📄 " + f.name + " — កំពុងអាន...";
+  try{
+    const rows = /\.pdf$/i.test(f.name) || f.type === "application/pdf" ? await parsePdfFile(f)
+      : /\.(csv|txt)$/i.test(f.name) && !/,|;|\t/.test((await f.slice(0, 2000).text())) ? parseBankText(await f.text())
+      : await parseSheetFile(f);
+    $("bkFileName").textContent = "📄 " + f.name;
+    setBankRows(rows, "រកមិនឃើញប្រតិបត្តិការក្នុងឯកសារនេះទេ — សូមផ្ញើឯកសារគំរូមកអ្នកបង្កើតកម្មវិធី ដើម្បីកែ");
+  }catch(err){
+    console.error(err);
+    $("bkFileName").textContent = "📄 " + f.name + " — អានមិនបាន";
+    toast(navigator.onLine === false ? "ត្រូវការអ៊ីនធឺណិត ដើម្បីអានឯកសារលើកដំបូង" : "អានឯកសារមិនបាន");
+  }
+  ev.target.value = "";
+});
+$("bkAll").addEventListener("click", ()=>{
+  const all = bankRows.every(r => r.on);
+  bankRows.forEach(r => r.on = !all);
+  renderBankRows();
+});
+$("bkImport").addEventListener("click", ()=>{
+  const pick = bankRows.filter(r => r.on);
+  if(!pick.length) return;
+  pick.forEach((r, i)=>{
+    entries.push({ id: Date.now().toString(36) + i + Math.random().toString(36).slice(2,6), date: r.date, type: r.type,
+      category: r.cat, note: r.note.trim(), amount: r.amount, currency: r.currency, bankRef: r.ref });
+    if(r.party) bankRules[r.type + "|" + r.party.toLowerCase()] = r.cat;   // ចងចាំប្រភេទសម្រាប់លើកក្រោយ
+  });
+  saveBankRules();
+  saveEntries();
+  bankRows = bankRows.filter(r => !r.on);
+  bankRows.forEach(r => { r.dup = entries.some(e => e.bankRef === r.ref); });
+  render();
+  renderBankRows();
+  if(!bankRows.length){ $("bkText").value = ""; $("bkList").innerHTML = ""; }
+  toast("🏦 បានបញ្ចូល " + khNum(pick.length) + " ប្រតិបត្តិការ");
 });
 
 /* ================= ផ្សេងៗ ================= */
