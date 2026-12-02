@@ -1144,6 +1144,13 @@
         </div>
         <button type="button" class="btn" id="saveRate">រក្សាទុកអត្រា</button>
       </div>
+      <div class="card">
+        <div class="field">
+          <label for="setBalStart">គិតលុយនៅសល់ (សល់ពីខែមុន) ចាប់ពីខែ</label>
+          <input type="month" id="setBalStart">
+        </div>
+        <div class="mini-label" style="margin:-4px 2px 0">ប្រតិបត្តិការមុនខែនេះ មិនគិតបញ្ចូលក្នុង «សល់ពីខែមុន» និង «លុយនៅសល់សរុប» ទេ</div>
+      </div>
     </section>
 
   </div>
@@ -1354,7 +1361,7 @@ function pushSettings(){
     try{
       await apiCall("saveSettings", { username: currentUser.username, token: currentUser.token,
         settings: { cats: userCats, notes: customNotes, hidden: hiddenNotes, goals: goalTargets, rate: KHR_RATE,
-                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports } });
+                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports, balStart } });
     }catch(e){ console.error("saveSettings failed", e); }
   }, 600);
 }
@@ -1372,6 +1379,7 @@ function applyServerSettings(st){
   if(st.bankRules) lsSet(userKey(BANK_RULES_KEY), JSON.stringify(st.bankRules));
   if(Array.isArray(st.quiet)) lsSet(userKey(QUIET_KEY), JSON.stringify(st.quiet));
   if(Array.isArray(st.imports)) lsSet(userKey(BANK_IMPORTS_KEY), JSON.stringify(st.imports));
+  if(/^\d{4}-\d{2}$/.test(st.balStart || "")) lsSet(userKey(BAL_START_KEY), st.balStart);
 }
 const ucat = type => (userCats[type] = userCats[type] || { added: [], hidden: [] });
 function catsFor(type){
@@ -1402,6 +1410,10 @@ let budgets = {};
 let recurring = [];
 const saveBudgets = () => { lsSet(userKey(BUDGET_KEY), JSON.stringify(budgets)); pushSettings(); };
 // ថ្ងៃដែលអ្នកប្រើបញ្ជាក់ថា «គ្មានការកត់ត្រា» (មិនរំលឹកទៀត)
+const BAL_START_KEY = "tracker_bal_start_v1";       // គិតសមតុល្យចាប់ពីខែ (លំនាំដើម ២០២៦)
+let balStart = "2026-01";
+// សល់ពីខែមុន = ចំណូល − ចំណាយ ចាប់ពី balStart ដល់មុនខែ ym
+const carryBefore = ym => signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) >= balStart && e.date.slice(0,7) < ym)).t;
 const BANK_IMPORTS_KEY = "tracker_bank_imports_v1";   // ប្រវត្តិការបញ្ចូលពីធនាគារ
 let bankImports = [];
 const QUIET_KEY = "tracker_quiet_v1";
@@ -1432,10 +1444,11 @@ function loadUserNotes(){
   if(!Array.isArray(quietDays)) quietDays = [];
   try { bankImports = JSON.parse(lsGet(userKey(BANK_IMPORTS_KEY)) || "[]") || []; } catch(e){ bankImports = []; }
   if(!Array.isArray(bankImports)) bankImports = [];
+  balStart = /^\d{4}-\d{2}$/.test(lsGet(userKey(BAL_START_KEY)) || "") ? lsGet(userKey(BAL_START_KEY)) : "2026-01";
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
-  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1", "tracker_bank_imports_v1"].forEach(base=>{
+  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1", "tracker_bank_imports_v1", "tracker_bal_start_v1"].forEach(base=>{
     const v = lsGet(base + "__" + oldName);
     if(v !== null){ lsSet(base + "__" + newName, v); lsDel(base + "__" + oldName); }
   });
@@ -1719,7 +1732,7 @@ function showView(v, push = true){
   currentView = v;
   if(v === "missing") renderMissing();
   if(v === "search"){ setTimeout(()=> $("qInput").focus(), 60); renderSearch(); }
-  if(v === "settings"){ renderCatSettings(); renderNoteSettings(); renderBudgetSettings(); renderRecurringSettings(); $("setRate").value = KHR_RATE; $("setUser").textContent = currentUser ? currentUser.username : ""; }
+  if(v === "settings"){ renderCatSettings(); renderNoteSettings(); renderBudgetSettings(); renderRecurringSettings(); $("setRate").value = KHR_RATE; $("setBalStart").value = balStart; $("setUser").textContent = currentUser ? currentUser.username : ""; }
 
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + VIEW_SECTION[v]));
   $("subbar").hidden = (v === "home");
@@ -1763,7 +1776,7 @@ function renderHome(){
   $("hNet").textContent = fmtUSD(net.t);
   $("hNetDet").textContent = extraText(cashM) || detail(net);
   // សល់ពីខែមុន + សល់ខែនេះ = លុយដែលមានពិត (ដល់ចុងខែដែលកំពុងមើល)
-  const carry = signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) < selMonth)).t;
+  const carry = selMonth < balStart ? 0 : carryBefore(selMonth);
   $("hCarry").textContent = fmtUSD(carry);
   $("hHave").textContent = fmtUSD(carry + net.t);
   $("hInc").textContent = fmtUSD(inc.t);
@@ -2149,8 +2162,8 @@ function renderMonth(){
   $("mExtra").textContent = extraText(cashM);
   renderMonthBudget();
   renderDonut($("mDonut"), mE.filter(e => e.type === monthType));
-  $("mCarry").textContent = fmtUSD(signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) < selMonth)).t);
-  $("mTotal").textContent = fmtUSD(signedSum(cashEntries()).t);
+  $("mCarry").textContent = fmtUSD(selMonth < balStart ? 0 : carryBefore(selMonth));
+  $("mTotal").textContent = fmtUSD(signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) >= balStart)).t);
 
   // តាមប្រភេទ (ចុចលើប្រភេទ ដើម្បីមើលចំណាំ)
   renderBreakdown($("mBars"), mE.filter(e => e.type === monthType), monthType, openMonthCats,
@@ -2836,6 +2849,12 @@ $("saveRate").addEventListener("click", ()=>{
   pushSettings();
   render();
   toast("$1 = " + r.toLocaleString("en-US") + "៛");
+});
+$("setBalStart").addEventListener("change", ()=>{
+  const v = $("setBalStart").value;
+  if(!/^\d{4}-\d{2}$/.test(v)) return;
+  balStart = v; lsSet(userKey(BAL_START_KEY), v); pushSettings(); render();
+  toast("គិតលុយនៅសល់ចាប់ពី " + monthLabel(v));
 });
 $("changeUser").addEventListener("click", async ()=>{
   if(!currentUser) return;
