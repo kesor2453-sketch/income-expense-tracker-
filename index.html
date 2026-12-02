@@ -226,6 +226,8 @@
     padding:11px 12px;font-size:14px;font-weight:600;text-align:left;margin-bottom:14px;}
   #bkText{width:100%;font-family:var(--font);font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:14px;resize:vertical;min-height:130px;outline:none;}
   #bkText:focus{border-color:var(--green);}
+  .bk-prog{height:6px;border-radius:6px;background:#e3efe7;margin-top:10px;overflow:hidden}
+  .bk-prog i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
   .file-btn{display:block;text-align:center;border:1.5px dashed var(--green);color:var(--green);border-radius:16px;padding:18px;font-size:16px;font-weight:700;cursor:pointer;}
   .file-btn input{display:none;}
   .bk-row{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;}
@@ -701,7 +703,7 @@
     <!-- FORM -->
     <section class="view" id="view-form">
       <div class="card">
-        <button type="button" class="bank-link" id="fBankLink" data-go="bank">🏦 យកពីធនាគារ ABA / ACLEDA (Telegram ឬ Statement) ›</button>
+        <button type="button" class="bank-link" id="fBankLink" data-go="bank">🏦 យកពីធនាគារ ABA / ACLEDA (សារជូនដំណឹង ឬ Statement) ›</button>
         <div class="field" style="margin-bottom:12px" id="fCatField">
           <label>ប្រភេទ</label>
           <div class="cat-pick" id="fCatPick"></div>
@@ -847,11 +849,26 @@
     <!-- BANK IMPORT -->
     <section class="view" id="view-bank">
       <div class="seg" id="bkMode" style="margin-bottom:12px">
-        <button type="button" data-m="paste" class="on">📋 សារ Telegram</button>
-        <button type="button" data-m="file">📄 ឯកសារ Statement</button>
+        <button type="button" data-m="photo" class="on">📷 រូបថត</button>
+        <button type="button" data-m="paste">🔔 Paste សារ</button>
+        <button type="button" data-m="file">📄 Statement</button>
       </div>
-      <div class="card" id="bkPaste">
-        <div class="mini-label" style="margin:0 2px 8px">Copy សារជូនដំណឹងពី Telegram (ABA / ACLEDA) ហើយ Paste នៅទីនេះ — អាច Paste ច្រើនសារក្នុងពេលតែមួយ</div>
+      <div class="card" id="bkPhotoBox">
+        <div class="mini-label" style="margin:0 2px 10px">ពេលសារ ABA / ACLEDA លោតមក → ថតអេក្រង់ (ប៊ូតុងចំហៀង + បង្កើនសំឡេង) → ជ្រើសរូបនៅទីនេះ — កម្មវិធីនឹងអានអក្សរដោយខ្លួនឯង (ជ្រើសបានច្រើនរូប)</div>
+        <label class="file-btn"><input type="file" id="bkPhoto" accept="image/*" multiple>📷 ជ្រើសរូបថតអេក្រង់</label>
+        <div id="bkPhotoMsg" class="mini-label" style="margin-top:8px"></div>
+        <div class="bk-prog" id="bkProg" hidden><i></i></div>
+      </div>
+      <div class="card" id="bkPaste" hidden>
+        <div class="mini-label" style="margin:0 2px 8px">Copy សារជូនដំណឹង (Notification) របស់ ABA / ACLEDA ពីទូរស័ព្ទ ហើយ Paste នៅទីនេះ — អាច Paste ច្រើនសារក្នុងពេលតែមួយ</div>
+        <details class="bk-help" style="margin:0 2px 10px;font-size:14px;line-height:1.6">
+          <summary style="cursor:pointer;font-weight:600;color:var(--green,#1f8a4c)">💡 របៀប Copy ពីសារជូនដំណឹងលើ iPhone</summary>
+          <ol style="margin:6px 0 0 18px;padding:0">
+            <li>ពេលសារ ABA / ACLEDA លោតមក → ថតអេក្រង់ (ប៊ូតុងចំហៀង + បង្កើនសំឡេង)</li>
+            <li>បើករូបក្នុង Photos → ចុចសង្កត់លើអក្សរ → ជ្រើស <b>Copy</b> ឬ <b>Select All</b></li>
+            <li>ត្រឡប់មកទីនេះ → ចុច <b>📋 Paste</b> → <b>🔍 អាន</b></li>
+          </ol>
+        </details>
         <textarea id="bkText" rows="6" placeholder="ឧ. $5.00 paid by ... on Dec 02, 2026 ... at COFFEE SHOP. Trx. ID: 123456789"></textarea>
         <div class="btn-row" style="margin-top:10px">
           <button type="button" class="btn ghost" id="bkClip">📋 Paste</button>
@@ -3084,7 +3101,7 @@ $("qType").addEventListener("click", e=>{
 });
 
 /* ================= 🏦 យកពីធនាគារ (ABA / ACLEDA) =================
-   ១) Paste សារជូនដំណឹង Telegram  ២) ឯកសារ Statement (Excel / CSV / PDF)
+   ១) Paste សារជូនដំណឹងពីទូរស័ព្ទ  ២) ឯកសារ Statement (Excel / CSV / PDF)
    អានតែក្នុងទូរស័ព្ទ → ពិនិត្យ/កែ → បញ្ចូល ; e.bankRef ការពារការបញ្ចូលស្ទួន */
 const BANK_RULES_KEY = "tracker_bank_rules_v1";
 let bankRules = {};       // {ឈ្មោះ/ហាង (lowercase): {type, cat}} — ចងចាំប្រភេទដែលអ្នកជ្រើស
@@ -3161,12 +3178,13 @@ function findDirection(text){
 function findParty(text){
   const t = text.replace(/\s+/g, " ");
   const pats = [
+    /([A-Z][A-Z.'\-]+(?:\s+[A-Z][A-Z.'\-]+){0,4})\s*ធនាគារ/,      // ACLEDA: ពីឈ្មោះ LINDA BEN ធនាគារ ABA Bank
     /(?:merchant|ហាង|ទីតាំង)\s*[:：]\s*([^,.\n|]{2,40})/i,
     /\bat\s+([A-Za-z0-9][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|$))/i,
     /\b(?:from|by)\s+([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\bat\b|\btrx\b|\bto\b|$))/i,
     /\bto\s+([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|$))/i,
     /\bfor\s+(?:bill\s+payment\s+|payment\s+)?([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|\bbal|$))/i,
-    /(?:ពី|ទៅ|ឈ្មោះ)\s*([^\s,.\d០-៩][^,.\n|]{0,30}?)(?=\s*(?:នៅ|ថ្ងៃ|លេខ|តាម|,|\.|\n|$))/
+    /(?:ពីឈ្មោះ|ទៅឈ្មោះ|ពី|ទៅ|ឈ្មោះ)\s*([^\s,.\d០-៩][^,.\n|]{0,30}?)(?=\s*(?:នៅ|ថ្ងៃ|លេខ|តាម|ធនាគារ|,|\.|\n|$))/
   ];
   for(const p of pats){
     const m = t.match(p);
@@ -3175,7 +3193,7 @@ function findParty(text){
   return "";
 }
 function findRef(text){
-  const m = text.match(/(?:trx\.?\s*id|transaction\s*(?:id|no\.?)|ref(?:erence)?(?:\s*no\.?)?|txn\s*(?:id)?|apv|លេខប្រតិបត្តិការ)\s*[:#.]?\s*([A-Z0-9\-]{5,})/i);
+  const m = text.match(/(?:hash|trx\.?\s*id|transaction\s*(?:id|no\.?)|ref(?:erence)?(?:\s*no\.?)?|txn\s*(?:id)?|apv|លេខប្រតិបត្តិការ)\s*[:#.]?\s*([A-Z0-9\-]{5,})/i);
   return m ? m[1].toUpperCase() : "";
 }
 function hashText(t){
@@ -3203,8 +3221,9 @@ function makeRow(o){
            party: o.party || "", cat: guessCat(type, o.party || "", o.raw || o.note || ""), ref, dup, maybe, on: !dup && !maybe };
 }
 
-/* ---- ១) សារ Telegram ---- */
-function parseBankText(text){
+/* ---- ១) សារជូនដំណឹង (Notification) ---- */
+const maskAcc = t => String(t || "").replace(/\d[\d ]{5,}\d/g, m => m.replace(/\s/g,"").length >= 6 ? "***" + m.replace(/\s/g,"").slice(-3) : m);
+function parseBankText(text, fallbackDate, pairXfer){
   text = String(text || "").replace(/\r/g, "");
   let chunks = text.split(/\n\s*\n+/).map(c => c.trim()).filter(Boolean);
   // សារជាប់គ្នាគ្មានបន្ទាត់ទទេ → បំបែកតាមបន្ទាត់ដែលមានទាំងលុយ
@@ -3218,10 +3237,20 @@ function parseBankText(text){
     const a = findAmount(c);
     if(!a) return;
     const type = findDirection(c), party = findParty(c);
-    rows.push(makeRow({ date: findDate(c) || todayStr(), type, amount: a.amount, currency: a.currency,
-      party, note: party || c.split("\n")[0].slice(0, 60), ref: findRef(c), raw: c }));
+    const first = c.split("\n").map(l => l.trim()).find(l => /[A-Za-z\u1780-\u17FF]{3}/.test(l)) || c;
+    rows.push(makeRow({ date: findDate(c) || fallbackDate || todayStr(), type, amount: a.amount, currency: a.currency,
+      party, note: party || maskAcc(first).slice(0, 60), ref: findRef(c), raw: c }));
   });
+  if(pairXfer !== false) markTransfers(rows);
   return rows;
+}
+// ចំណូល + ចំណាយ ចំនួនដូចគ្នា ថ្ងៃដូចគ្នា (ឧ. ABA "paid" + ACLEDA "ទទួល") → ប្រហែលផ្ទេររវាងគណនីខ្លួនឯង
+function markTransfers(rows){
+  rows.forEach(r=>{
+    if(r.type !== "income" || r.xfer) return;
+    const o = rows.find(x => x !== r && !x.xfer && x.type === "expense" && x.amount === r.amount && x.currency === r.currency && x.date === r.date);
+    if(o){ r.xfer = o.xfer = true; r.on = o.on = false; }
+  });
 }
 
 /* ---- ២) Statement Excel / CSV ---- */
@@ -3379,7 +3408,7 @@ function renderBankRows(){
         </div>
         <input type="text" class="bk-note" placeholder="ចំណាំ">
         <select class="bk-cat">${catsFor(r.type).map(c => `<option${c === r.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
-        ${r.dup ? `<small class="bk-dup">⚠️ បានបញ្ចូលរួចហើយ</small>` : r.maybe ? `<small class="bk-dup">⚠️ ប្រហែលមានរួចហើយ (ថ្ងៃ និងចំនួនដូចគ្នា)</small>` : ""}
+        ${r.dup ? `<small class="bk-dup">⚠️ បានបញ្ចូលរួចហើយ</small>` : r.xfer ? `<small class="bk-dup">🔁 ប្រហែលជាផ្ទេរលុយរវាងគណនីខ្លួនឯង (ចេញមួយ ចូលមួយ) — មិនបានជ្រើសទេ</small>` : r.maybe ? `<small class="bk-dup">⚠️ ប្រហែលមានរួចហើយ (ថ្ងៃ និងចំនួនដូចគ្នា)</small>` : ""}
       </div>`;
     d.querySelector(".bk-note").value = r.note;
     d.querySelector(".bk-chk").addEventListener("change", ev=>{ r.on = ev.target.checked; renderBankRows(); });
@@ -3405,6 +3434,7 @@ $("bkMode").addEventListener("click", e=>{
   if(!b) return;
   document.querySelectorAll("#bkMode button").forEach(x => x.classList.toggle("on", x === b));
   $("bkPaste").hidden = b.dataset.m !== "paste";
+  $("bkPhotoBox").hidden = b.dataset.m !== "photo";
   $("bkFileBox").hidden = b.dataset.m !== "file";
 });
 $("bkClip").addEventListener("click", async ()=>{
@@ -3422,7 +3452,7 @@ $("bkFile").addEventListener("change", async ev=>{
   $("bkFileName").textContent = "📄 " + f.name + " — កំពុងអាន...";
   try{
     const rows = /\.pdf$/i.test(f.name) || f.type === "application/pdf" ? await parsePdfFile(f)
-      : /\.(csv|txt)$/i.test(f.name) && !/,|;|\t/.test((await f.slice(0, 2000).text())) ? parseBankText(await f.text())
+      : /\.(csv|txt)$/i.test(f.name) && !/,|;|\t/.test((await f.slice(0, 2000).text())) ? parseBankText(await f.text(), "", false)
       : await parseSheetFile(f);
     $("bkFileName").textContent = "📄 " + f.name;
     setBankRows(rows, "រកមិនឃើញប្រតិបត្តិការក្នុងឯកសារនេះទេ — សូមផ្ញើឯកសារគំរូមកអ្នកបង្កើតកម្មវិធី ដើម្បីកែ");
@@ -3433,6 +3463,93 @@ $("bkFile").addEventListener("change", async ev=>{
   }
   ev.target.value = "";
 });
+/* ---- ៣) រូបថតអេក្រង់ → អានអក្សរ (OCR, ខ្មែរ + អង់គ្លេស) ---- */
+const TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/";
+let ocrWorker = null;
+async function getOcr(prog){
+  if(ocrWorker) return ocrWorker;
+  await loadScriptOnce(TESS + "tesseract.min.js");
+  ocrWorker = await Tesseract.createWorker(["khm", "eng"], 1, {
+    workerPath: TESS + "worker.min.js",
+    corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
+    logger: m => { if(prog && m && typeof m.progress === "number" && /load|initializ/i.test(m.status || "")) prog(m.progress); }
+  });
+  return ocrWorker;
+}
+// រូប → ផ្ទៃស + អក្សរខ្មៅ (អក្សរសលើ Lock Screen ឬ អក្សរខ្មៅលើផ្ទៃភ្លឺ)
+function prepImage(file){
+  return new Promise((ok, fail)=>{
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onerror = ()=>{ URL.revokeObjectURL(url); fail(new Error("img")); };
+    img.onload = ()=>{
+      URL.revokeObjectURL(url);
+      const sc = Math.max(1, Math.min(3, 1500 / img.width));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+      let bright = 0;
+      for(let i = 0; i < a.length; i += 16) if(Math.min(a[i], a[i+1], a[i+2]) > 200) bright++;
+      const light = bright / (a.length / 16) > 0.35;      // ផ្ទៃភ្លឺ → អក្សរខ្មៅ
+      for(let i = 0; i < a.length; i += 4){
+        const ink = light ? Math.max(a[i], a[i+1], a[i+2]) < 110 : Math.min(a[i], a[i+1], a[i+2]) > 200;
+        a[i] = a[i+1] = a[i+2] = ink ? 0 : 255;
+      }
+      x.putImageData(d, 0, 0);
+      ok(c);
+    };
+    img.src = url;
+  });
+}
+// បំបែកជាសារនីមួយៗ តាមចន្លោះបញ្ឈររវាងបន្ទាត់ (ប្រអប់សារនីមួយៗ)
+function ocrToText(data){
+  const lines = [];
+  (data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => { if(l.text.trim()) lines.push(l); })));
+  if(!lines.length) return data.text || "";
+  lines.sort((p, q) => p.bbox.y0 - q.bbox.y0);
+  const hs = lines.map(l => l.bbox.y1 - l.bbox.y0).sort((p, q) => p - q);
+  const h = hs[Math.floor(hs.length / 2)] || 20;
+  let out = "", prev = null;
+  lines.forEach(l=>{
+    if(prev) out += (l.bbox.y0 - prev.bbox.y1 > h * 0.9) ? "\n\n" : "\n";
+    out += l.text.trim();
+    prev = l;
+  });
+  return out;
+}
+$("bkPhoto").addEventListener("change", async ev=>{
+  const files = [...(ev.target.files || [])];
+  ev.target.value = "";
+  if(!files.length) return;
+  const msg = $("bkPhotoMsg"), bar = $("bkProg");
+  const setProg = v => { bar.hidden = false; bar.firstElementChild.style.width = Math.round(v * 100) + "%"; };
+  let rows = [];
+  try{
+    msg.textContent = ocrWorker ? "កំពុងអាន..." : "⏳ កំពុងទាញយកកម្មវិធីអានអក្សរ (លើកដំបូងប៉ុណ្ណោះ)...";
+    setProg(0.05);
+    const w = await getOcr(v => setProg(0.05 + v * 0.35));
+    for(let i = 0; i < files.length; i++){
+      msg.textContent = "🔍 កំពុងអានរូប " + khNum(i + 1) + " / " + khNum(files.length) + "...";
+      setProg(0.4 + 0.6 * i / files.length);
+      const r = await w.recognize(await prepImage(files[i]), {}, { blocks: true, text: true });
+      const text = ocrToText(r.data);
+      rows = rows.concat(parseBankText(text, findDate(text), false));
+    }
+    markTransfers(rows);
+    // រូបដដែល ឬ សារដដែលក្នុងរូបច្រើន → យកតែមួយ
+    const seen = new Set();
+    rows = rows.filter(r => seen.has(r.ref) ? false : (seen.add(r.ref), true));
+    setProg(1);
+    msg.textContent = "✅ អានរួច " + khNum(files.length) + " រូប — សូមពិនិត្យចំនួន និងថ្ងៃខែ មុនចុចបញ្ចូល";
+    setBankRows(rows, "រកមិនឃើញសារធនាគារក្នុងរូបទេ — សូមថតឲ្យឃើញសារច្បាស់ ឬប្រើ 🔔 Paste សារ");
+  }catch(err){
+    console.error(err);
+    msg.textContent = navigator.onLine === false ? "ត្រូវការអ៊ីនធឺណិត ដើម្បីទាញយកកម្មវិធីអានអក្សរលើកដំបូង" : "អានរូបមិនបាន — សូមសាកម្តងទៀត";
+  }
+  setTimeout(()=> { bar.hidden = true; }, 600);
+});
+
 $("bkAll").addEventListener("click", ()=>{
   const all = bankRows.every(r => r.on);
   bankRows.forEach(r => r.on = !all);
