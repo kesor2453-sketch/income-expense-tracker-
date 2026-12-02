@@ -1408,7 +1408,7 @@ function loadUserNotes(){
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
-  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY].forEach(base=>{
+  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1"].forEach(base=>{
     const v = lsGet(base + "__" + oldName);
     if(v !== null){ lsSet(base + "__" + newName, v); lsDel(base + "__" + oldName); }
   });
@@ -3357,25 +3357,29 @@ function findAmount(text){
 }
 function findDirection(text){
   const t = text.toLowerCase();
+  if(/transferr?ed from|received from|funds received/.test(t)) return "income";
+  if(/paid to|transferr?ed to|purchase at/.test(t)) return "expense";
   if(/received|credited|\bcredit\b|incoming|deposit(ed)?|cash ?in|refund|បានទទួល|ទទួលបាន|ទទួល|ប្រាក់ចូល/.test(t)) return "income";
   if(/\bpaid\b|payment|debited|\bdebit\b|\bsent\b|transferr?ed to|transfer to|withdraw|purchase|cash ?out|bill|ទូទាត់|បង់|ផ្ទេរទៅ|ផ្ទេរប្រាក់ទៅ|ដកប្រាក់|ប្រាក់ចេញ/.test(t)) return "expense";
   if(/\bfrom\b|ពី\s/.test(t)) return "income";
   return "expense";
 }
+// ឈ្មោះ៖ អក្សរ/ដកឃ្លា ហើយឈប់នៅលេខ ( | , ឬពាក្យ on / via / ref / original ...
+const PNAME = "([A-Za-z][A-Za-z .'&\\-]{1,38}?)(?=\\s*(?:[^A-Za-z .'&\\-]|\\bon\\b|\\bvia\\b|\\btrx\\b|\\bref\\b|\\boriginal\\b|\\bbal(?:ance)?\\b|\\bavailable\\b|\\bat\\b|\\bacleda\\b|\\baba\\b)|\\s*$)";
 function findParty(text){
   const t = text.replace(/\s+/g, " ");
   const pats = [
     /([A-Z][A-Z.'\-]+(?:\s+[A-Z][A-Z.'\-]+){0,4})\s*ធនាគារ/,      // ACLEDA: ពីឈ្មោះ LINDA BEN ធនាគារ ABA Bank
     /(?:merchant|ហាង|ទីតាំង)\s*[:：]\s*([^,.\n|]{2,40})/i,
-    /\bat\s+([A-Za-z0-9][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|$))/i,
-    /\b(?:from|by)\s+([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\bat\b|\btrx\b|\bto\b|$))/i,
-    /\bto\s+([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|$))/i,
-    /\bfor\s+(?:bill\s+payment\s+|payment\s+)?([A-Za-z][\w .'&\-]{1,38}?)(?=\s*(?:\(|,|\.\s|\bon\b|\bvia\b|\btrx\b|\bbal|$))/i,
+    new RegExp("\\bat\\s+" + PNAME, "i"),
+    new RegExp("\\b(?:from|by)\\s+" + PNAME, "i"),
+    new RegExp("\\bto\\s+" + PNAME, "i"),
+    new RegExp("\\bfor\\s+(?:bill\\s+payment\\s+|payment\\s+)?" + PNAME, "i"),
     /(?:ពីឈ្មោះ|ទៅឈ្មោះ|ពី|ទៅ|ឈ្មោះ)\s*([^\s,.\d០-៩][^,.\n|]{0,30}?)(?=\s*(?:នៅ|ថ្ងៃ|លេខ|តាម|ធនាគារ|,|\.|\n|$))/
   ];
   for(const p of pats){
     const m = t.match(p);
-    if(m && !/^(your|account|acc|card|aba|acleda|the)\b/i.test(m[1].trim())) return m[1].trim().replace(/\s+\*+\d*$/, "");
+    if(m && !/^(your|account|acc|card|aba|acleda|the)\b/i.test(m[1].trim())) return m[1].trim().replace(/\s+\*+\d*$/, "").replace(/[.\s]+$/, "");
   }
   return "";
 }
@@ -3429,6 +3433,7 @@ function parseBankText(text, fallbackDate, pairXfer){
       party, note: party || maskAcc(first).slice(0, 60), ref: findRef(c), raw: c }));
   });
   if(pairXfer !== false) markTransfers(rows);
+  markSelf(rows);
   return rows;
 }
 // ចំណូល + ចំណាយ ចំនួនដូចគ្នា ថ្ងៃដូចគ្នា (ឧ. ABA "paid" + ACLEDA "ទទួល") → ប្រហែលផ្ទេររវាងគណនីខ្លួនឯង
@@ -3443,7 +3448,7 @@ function markTransfers(rows){
 /* ---- ២) Statement Excel / CSV ---- */
 const H = {
   date: /date|កាលបរិច្ឆេទ|ថ្ងៃ/i,
-  desc: /description|details?|narrative|remark|particular|transaction|memo|purpose|ពិពណ៌នា|ព័ត៌មាន|ចំណាំ|ប្រតិបត្តិការ/i,
+  desc: /description|details?|narrative|remark|particular|transaction|memo|purpose|បរិយាយ|ពិពណ៌នា|ព័ត៌មាន|ចំណាំ|ប្រតិបត្តិការ/i,
   debit: /debit|withdraw|money ?out|paid ?out|\bdr\b|ដក|ចេញ/i,
   credit: /credit|deposit|money ?in|paid ?in|\bcr\b|ដាក់|ចូល/i,
   amount: /amount|ចំនួន|ទឹកប្រាក់/i,
@@ -3514,62 +3519,126 @@ async function parseSheetFile(file){
   return rows;
 }
 
-/* ---- ២) Statement PDF ---- */
+/* ---- ២) Statement PDF (ABA: Date | Transaction Details | Money In | Money Out | Balance ;
+            ACLEDA: កាលបរិច្ឆេទ | បរិយាយ | ទឹកប្រាក់ចេញ | ទឹកប្រាក់ចូល | សមតុល្យ) ---- */
+const MONEY_RE = /^[-+]?\s*(?:USD|KHR|\$|៛)?\s*\d[\d,]*\.\d{2}\s*(?:USD|KHR|៛)?$/i;
 async function parsePdfFile(file){
   await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-  const table = [];
-  let cols = null;   // ទីតាំង x នៃជួរឈរ (ពីបន្ទាត់ header)
+  let cols = null, docText = "";
+  const out = [];
   for(let p = 1; p <= pdf.numPages; p++){
     const page = await pdf.getPage(p);
-    const tc = await page.getTextContent();
+    const W = page.getViewport({ scale: 1 }).width;
+    const items = (await page.getTextContent()).items.filter(it => it.str.trim())
+      .map(it => ({ x: it.transform[4], r: it.transform[4] + (it.width || 0), y: it.transform[5], s: it.str.trim() }));
+    // បន្ទាត់ (y ដូចគ្នា)
     const lines = {};
-    tc.items.forEach(it=>{
-      if(!it.str.trim()) return;
-      const y = Math.round(it.transform[5] / 3) * 3;
-      (lines[y] = lines[y] || []).push({ x: it.transform[4], s: it.str.trim() });
+    items.forEach(it => { const k = Math.round(it.y / 2) * 2; (lines[k] = lines[k] || []).push(it); });
+    const ys = Object.keys(lines).map(Number).sort((a, b) => b - a);
+    ys.forEach(y => docText += lines[y].sort((a, b) => a.x - b.x).map(i => i.s).join(" ") + "\n");
+    // ក្បាលតារាង (ទំព័រនីមួយៗអាចមានម្តងទៀត)
+    let headY = null;
+    for(const y of ys){
+      const li = lines[y], text = li.map(i => i.s).join(" ");
+      if(!(H.date.test(text) && (H.debit.test(text) || H.credit.test(text)))) continue;
+      const c = {};
+      li.forEach(i=>{
+        if(c.dateX === undefined && H.date.test(i.s)) c.dateX = i.x;
+        else if(H.bal.test(i.s)) c.bal = i.r;
+        else if(H.debit.test(i.s)) c.debit = i.r;
+        else if(H.credit.test(i.s)) c.credit = i.r;
+        else if(c.descX === undefined && H.desc.test(i.s)) c.descX = i.x;
+      });
+      if(c.debit !== undefined || c.credit !== undefined){ cols = c; headY = y; break; }
+    }
+    const body = items.filter(i => headY === null || i.y < headY - 2);
+    const minX = Math.min(...body.map(i => i.x));
+    let leftEdge = cols && cols.descX !== undefined ? cols.descX - 2 : Math.min(W * 0.2, minX + 30);
+    // ជួរនីមួយៗ ចាប់ផ្តើមពីថ្ងៃខែនៅជួរឈរខាងឆ្វេង
+    let anchors = [];
+    ys.forEach(y=>{
+      if(headY !== null && y >= headY - 2) return;
+      const left = lines[y].filter(i => i.x < leftEdge).map(i => i.s).join(" ");
+      const d = left && findDate(left);
+      if(d) anchors.push({ y, date: d });
     });
-    Object.keys(lines).map(Number).sort((a,b)=> b - a).forEach(y=>{
-      const items = lines[y].sort((a,b)=> a.x - b.x);
-      const text = items.map(i => i.s).join(" ");
-      if(!cols && H.date.test(text) && (H.debit.test(text) || H.credit.test(text) || H.amount.test(text))){
-        cols = {};
-        items.forEach(i=>{
-          if(H.debit.test(i.s)) cols.debit = i.x; else if(H.credit.test(i.s)) cols.credit = i.x;
-          else if(H.bal.test(i.s)) cols.bal = i.x; else if(H.amount.test(i.s)) cols.amount = i.x;
-        });
-        return;
-      }
-      const date = findDate(items[0].s) || findDate(items.slice(0,3).map(i => i.s).join(" "));
-      if(!date) return;
-      const nums = items.filter(i => /^-?[\d,]+\.\d{2}$/.test(enDigits(i.s).replace(/[$៛]/g, "")));
-      if(!nums.length) return;
-      const words = items.filter(i => !nums.includes(i) && !findDate(i.s)).map(i => i.s).join(" ");
-      let amount = 0, type = "";
-      if(cols && (cols.debit !== undefined || cols.credit !== undefined)){
-        nums.forEach(n=>{
-          const near = Object.entries(cols).sort((a,b)=> Math.abs(a[1] - n.x) - Math.abs(b[1] - n.x))[0][0];
-          if(near === "debit" && !amount){ amount = num(n.s); type = "expense"; }
-          if(near === "credit" && !amount){ amount = num(n.s); type = "income"; }
+    if(!anchors.length)   // អានថ្ងៃខែមិនបាន → យកបន្ទាត់ដែលមានលុយ ≥២ (ចំនួន + សមតុល្យ)
+      ys.forEach(y => { if((headY === null || y < headY - 2) && lines[y].filter(i => MONEY_RE.test(i.s)).length >= (headY === null ? 2 : 1)) anchors.push({ y, date: "" }); });
+    if(!anchors.length) continue;
+    if(!cols || cols.descX === undefined){   // ជួរឈរពិពណ៌នា = បន្ទាប់ពីអក្សរខាងឆ្វេងបំផុត
+      const lx = Math.min(...anchors.flatMap(a => lines[a.y].filter(i => !MONEY_RE.test(i.s)).map(i => i.x)));
+      if(isFinite(lx)) leftEdge = Math.min(leftEdge, lx + 5);
+    }
+    const gaps = anchors.slice(1).map((a, k) => anchors[k].y - a.y).sort((a, b) => a - b);
+    const maxD = Math.max(14, (gaps[Math.floor(gaps.length / 2)] || 40) * 0.75);
+    anchors.forEach(a => { a.money = []; a.text = []; });
+    // ABA: អក្សរចាប់ផ្តើមស្មើថ្ងៃខែ ហើយចុះក្រោម (top) ; ACLEDA: ថ្ងៃខែនៅកណ្តាលជួរ (center)
+    const isText = i => !MONEY_RE.test(i.s) && !(i.x < leftEdge && findDate(i.s));
+    const topAligned = anchors.filter(a => body.some(i => isText(i) && i.x >= leftEdge - 1 && Math.abs(i.y - a.y) < 1.5)).length > anchors.length / 2;
+    const medGap = gaps[Math.floor(gaps.length / 2)] || 40;
+    body.forEach(i=>{
+      if(i.x < leftEdge && findDate(i.s)) return;
+      let best = null, bd = 1e9;
+      anchors.forEach(a=>{
+        const d = topAligned ? a.y - i.y : Math.abs(a.y - i.y);
+        if(topAligned ? (d >= -1.5 && d < bd) : d < bd){ bd = d; best = a; }
+      });
+      if(!best || bd > (topAligned ? medGap * 0.95 : maxD)) return;
+      if(MONEY_RE.test(i.s)) best.money.push(i);
+      else if(i.x >= leftEdge - 1 && !/^(USD|KHR|REMARK:?)$/i.test(i.s)) best.text.push(i);
+    });
+    anchors.forEach(a=>{
+      const text = a.text.sort((p, q) => (q.y - p.y) || (p.x - q.x)).map(i => i.s).join(" ").replace(/\s+/g, " ").trim();
+      let amount = 0, type = "", curStr = "";
+      const vals = a.money.sort((p, q) => p.x - q.x);
+      if(cols){
+        vals.forEach(m=>{
+          const cand = [["debit", cols.debit], ["credit", cols.credit], ["bal", cols.bal]].filter(c => c[1] !== undefined);
+          const near = cand.sort((p, q) => Math.abs(p[1] - m.r) - Math.abs(q[1] - m.r))[0][0];
+          const v = Math.abs(num(m.s));
+          if(near !== "bal" && v > 0 && !amount){ amount = v; type = near === "debit" ? "expense" : "income"; curStr = m.s; }
         });
       }
       if(!amount){
-        const first = nums.length > 1 ? nums[0] : nums[0];
-        amount = Math.abs(num(first.s));
-        type = /-/.test(first.s) || /\bdr\b|debit/i.test(text) ? "expense" : /\bcr\b|credit/i.test(text) ? "income" : findDirection(words);
+        const cand = vals.length > 1 ? vals.slice(0, -1) : vals;      // ចុងក្រោយ = សមតុល្យ
+        const m = cand.find(v => Math.abs(num(v.s)) > 0);
+        if(m){ amount = Math.abs(num(m.s)); curStr = m.s; type = /^-/.test(m.s) ? "expense" : findDirection(text); }
       }
       if(!(amount > 0)) return;
-      table.push({ date, type, amount: Math.abs(amount), words, text });
+      out.push({ date: a.date || findDate(text) || todayStr(), type, amount, curStr, text });
     });
   }
+  const docCur = (docText.match(/(?:account\s+currency|រូបិយប័ណ្ណ)\s*:?\s*(USD|KHR)/i) || [])[1];
   const fileCur = /khr|riel/i.test(file.name) ? "KHR" : "";
-  return table.map(r=>{
-    const a = findAmount(r.text);
-    const party = findParty(r.words) || r.words.slice(0, 40);
-    return makeRow({ date: r.date, type: r.type, amount: r.amount, currency: fileCur || (a ? a.currency : "USD"),
-      party, note: party, ref: findRef(r.text), raw: r.text });
+  learnSelfNames(docText);
+  const rows = out.map(r=>{
+    const party = findParty(r.text) || r.text.slice(0, 40);
+    const cur = /KHR|៛/i.test(r.curStr) ? "KHR" : /USD|\$/i.test(r.curStr) ? "USD" : (fileCur || (docCur || "USD").toUpperCase());
+    return makeRow({ date: r.date, type: r.type, amount: r.amount, currency: cur, party, note: party, ref: findRef(r.text), raw: r.text });
   });
+  markSelf(rows);
+  return rows;
+}
+
+// ឈ្មោះម្ចាស់គណនី (ពី Statement) → ផ្ទេរពី/ទៅឈ្មោះខ្លួនឯង = ផ្ទេររវាងគណនី មិនមែនចំណូល/ចំណាយ
+const SELF_NAMES_KEY = "tracker_self_names_v1";
+const nameKey = n => String(n || "").toLowerCase().replace(/[^a-zក-៿ ]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
+function selfNames(){ try{ return JSON.parse(lsGet(userKey(SELF_NAMES_KEY)) || "[]") || []; }catch(e){ return []; } }
+function learnSelfNames(docText){
+  const found = [];
+  const m1 = docText.match(/account\s+holder\s+name\s*:?\s*([A-Za-z][A-Za-z.'\-]*(?:\s[A-Za-z][A-Za-z.'\-]*){0,3})\s*(?:\n|$)/i);
+  const m2 = docText.match(/ឈ្មោះគណនី\s*:?\s*([\u1780-\u17ff]+(?:\s[\u1780-\u17ff]+)?)/);
+  [m1, m2].forEach(m => { if(m && nameKey(m[1]).length > 2) found.push(nameKey(m[1])); });
+  if(!found.length) return;
+  const all = [...new Set([...selfNames(), ...found])].slice(-10);
+  lsSet(userKey(SELF_NAMES_KEY), JSON.stringify(all));
+}
+function markSelf(rows){
+  const me = selfNames();
+  if(!me.length) return;
+  rows.forEach(r=>{ if(!r.dup && r.party && me.includes(nameKey(r.party))){ r.xfer = true; r.on = false; } });
 }
 
 /* ---- ទំព័រ ---- */
@@ -3595,7 +3664,7 @@ function renderBankRows(){
         </div>
         <input type="text" class="bk-note" placeholder="ចំណាំ">
         <select class="bk-cat">${catsFor(r.type).map(c => `<option${c === r.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
-        ${r.dup ? `<small class="bk-dup">⚠️ បានបញ្ចូលរួចហើយ</small>` : r.xfer ? `<small class="bk-dup">🔁 ប្រហែលជាផ្ទេរលុយរវាងគណនីខ្លួនឯង (ចេញមួយ ចូលមួយ) — មិនបានជ្រើសទេ</small>` : r.maybe ? `<small class="bk-dup">⚠️ ប្រហែលមានរួចហើយ (ថ្ងៃ និងចំនួនដូចគ្នា)</small>` : ""}
+        ${r.dup ? `<small class="bk-dup">⚠️ បានបញ្ចូលរួចហើយ</small>` : r.xfer ? `<small class="bk-dup">🔁 ប្រហែលជាផ្ទេរលុយរវាងគណនីខ្លួនឯង — មិនបានជ្រើសទេ</small>` : r.maybe ? `<small class="bk-dup">⚠️ ប្រហែលមានរួចហើយ (ថ្ងៃ និងចំនួនដូចគ្នា)</small>` : ""}
       </div>`;
     d.querySelector(".bk-note").value = r.note;
     d.querySelector(".bk-chk").addEventListener("change", ev=>{ r.on = ev.target.checked; renderBankRows(); });
@@ -3723,7 +3792,7 @@ $("bkPhoto").addEventListener("change", async ev=>{
       const text = ocrToText(r.data);
       rows = rows.concat(parseBankText(text, findDate(text), false));
     }
-    markTransfers(rows);
+    markTransfers(rows); markSelf(rows);
     // រូបដដែល ឬ សារដដែលក្នុងរូបច្រើន → យកតែមួយ
     const seen = new Set();
     rows = rows.filter(r => seen.has(r.ref) ? false : (seen.add(r.ref), true));
