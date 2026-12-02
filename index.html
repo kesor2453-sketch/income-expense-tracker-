@@ -685,6 +685,10 @@
           <div class="hbox"><div class="l">ចំណូល</div><div class="v" id="hInc">$0</div></div>
           <div class="hbox"><div class="l">ចំណាយ</div><div class="v" id="hExp">$0</div></div>
         </div>
+        <div class="hfoot">
+          <span>សល់ពីខែមុន: <b id="hCarry">$0</b></span>
+          <span>លុយនៅសល់សរុប: <b id="hHave">$0</b></span>
+        </div>
       </div>
       <div id="alerts"></div>
       <div class="card" id="recurPick" hidden></div>
@@ -1758,6 +1762,10 @@ function renderHome(){
   $("homeUser").textContent = currentUser ? currentUser.username : "";
   $("hNet").textContent = fmtUSD(net.t);
   $("hNetDet").textContent = extraText(cashM) || detail(net);
+  // សល់ពីខែមុន + សល់ខែនេះ = លុយដែលមានពិត (ដល់ចុងខែដែលកំពុងមើល)
+  const carry = signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) < selMonth)).t;
+  $("hCarry").textContent = fmtUSD(carry);
+  $("hHave").textContent = fmtUSD(carry + net.t);
   $("hInc").textContent = fmtUSD(inc.t);
   $("hExp").textContent = fmtUSD(exp.t);
 
