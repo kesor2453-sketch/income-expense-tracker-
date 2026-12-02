@@ -167,6 +167,15 @@
   .icon-chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;width:40px;height:38px;font-size:17px;padding:0;}
   .card-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;margin:0 2px 8px;}
   .card-h .text-btn{padding:4px 6px;}
+  .miss-link{display:block;width:100%;margin:-4px 0 14px;border:1.5px dashed #E9CF94;background:#FFFAEE;color:#8a6a1f;border-radius:14px;padding:11px;font-size:15px;font-weight:700;text-align:center;}
+  .miss-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line-soft);}
+  .miss-row:last-child{border-bottom:none;}
+  .miss-row .md{flex:1 0 100%;font-weight:700;font-size:15.5px;line-height:1.35;}
+  .miss-row .md small{font-weight:500;color:var(--soft);font-size:13px;margin-left:6px;}
+  .miss-row button{flex:1;border:none;border-radius:11px;padding:8px 9px;font-size:13.5px;font-weight:700;white-space:nowrap;}
+  .miss-row .mi{background:#E6F4EA;color:var(--green);}
+  .miss-row .me{background:#FCEBE8;color:#C0533F;}
+  .miss-row .mq{background:var(--line-soft);color:var(--soft);}
   .share-row{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:14px;}
   .share-row .btn{padding:12px 8px;font-size:15px;}
   /* alerts */
@@ -194,6 +203,11 @@
   .bud-in .bn2{flex:1;min-width:0;font-size:14.5px;}
   .bud-in input{width:110px;font-family:var(--font);font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;text-align:right;}
   /* recurring list */
+  #recurPick{margin-top:10px;border:1.5px solid var(--green);}
+  .rp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15.5px;}
+  .rp-x{border:none;background:var(--line-soft);color:var(--soft);width:34px;height:34px;border-radius:10px;}
+  .rp-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .rec-item .rm{border:none;background:#E6F4EA;color:var(--green);height:36px;padding:0 10px;border-radius:11px;font-weight:700;font-size:13px;width:auto;position:relative;display:flex;align-items:center;white-space:nowrap;}
   .rec-item{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line-soft);}
   .rec-item:last-child{border-bottom:none;}
   .rec-item .rt{flex:1;min-width:0;font-size:14.5px;}
@@ -659,6 +673,7 @@
         </div>
       </div>
       <div id="alerts"></div>
+      <div class="card" id="recurPick" hidden></div>
 
       <div class="tiles">
         <button type="button" class="tile" data-add="income">
@@ -794,6 +809,7 @@
         <button type="button" class="btn ghost" id="mShare">📤 ចែករំលែក</button>
         <button type="button" class="btn ghost" id="mCsv">⬇️ Excel</button>
       </div>
+      <button type="button" class="miss-link" id="mMissLink" hidden></button>
       <div class="card" id="mBudgetCard" hidden>
         <div class="card-h"><span>💰 ថវិកាខែនេះ</span><button type="button" class="text-btn" data-go="settings" data-focus="budget">កែ</button></div>
         <div id="mBudget"></div>
@@ -884,6 +900,18 @@
       <div id="bkList"></div>
       <button type="button" class="btn" id="bkImport" hidden style="margin-top:6px"></button>
       <div class="mini-label" style="text-align:center;margin-top:14px">🔒 សារ និងឯកសារ ត្រូវបានអានតែនៅក្នុងទូរស័ព្ទប៉ុណ្ណោះ — មានតែប្រតិបត្តិការដែលអ្នកចុចបញ្ចូលទើបត្រូវរក្សាទុក</div>
+    </section>
+
+    <!-- ថ្ងៃភ្លេចបញ្ចូល -->
+    <section class="view" id="view-missing">
+      <div class="hero" style="padding:12px 14px;margin-bottom:12px"><div class="mnav">
+        <button type="button" id="msPrev" aria-label="ខែមុន">‹</button>
+        <span class="m" id="msLabel"></span>
+        <button type="button" id="msNext" aria-label="ខែបន្ទាប់">›</button>
+      </div></div>
+      <div class="mini-label" style="margin:0 2px 10px">ថ្ងៃខាងក្រោមមិនទាន់មានការកត់ត្រាសោះ — ចុច ＋/－ ដើម្បីបំពេញ ឬ «គ្មាន» បើថ្ងៃនោះមិនបានចាយ/ចំណូល</div>
+      <div class="card" id="msList"></div>
+      <button type="button" class="btn ghost" id="msAllQuiet" hidden style="margin-top:4px">✓ ថ្ងៃដែលនៅសល់ទាំងអស់ គ្មានការកត់ត្រា</button>
     </section>
 
     <!-- SEARCH -->
@@ -1304,7 +1332,7 @@ function pushSettings(){
     try{
       await apiCall("saveSettings", { username: currentUser.username, token: currentUser.token,
         settings: { cats: userCats, notes: customNotes, hidden: hiddenNotes, goals: goalTargets, rate: KHR_RATE,
-                    budgets, recurring, bankRules } });
+                    budgets, recurring, bankRules, quiet: quietDays } });
     }catch(e){ console.error("saveSettings failed", e); }
   }, 600);
 }
@@ -1320,6 +1348,7 @@ function applyServerSettings(st){
   if(st.budgets) lsSet(userKey(BUDGET_KEY), JSON.stringify(st.budgets));
   if(Array.isArray(st.recurring)) lsSet(userKey(RECUR_KEY), JSON.stringify(st.recurring));
   if(st.bankRules) lsSet(userKey(BANK_RULES_KEY), JSON.stringify(st.bankRules));
+  if(Array.isArray(st.quiet)) lsSet(userKey(QUIET_KEY), JSON.stringify(st.quiet));
 }
 const ucat = type => (userCats[type] = userCats[type] || { added: [], hidden: [] });
 function catsFor(type){
@@ -1349,6 +1378,15 @@ const RECUR_KEY = "tracker_recurring_v1";
 let budgets = {};
 let recurring = [];
 const saveBudgets = () => { lsSet(userKey(BUDGET_KEY), JSON.stringify(budgets)); pushSettings(); };
+// ថ្ងៃដែលអ្នកប្រើបញ្ជាក់ថា «គ្មានការកត់ត្រា» (មិនរំលឹកទៀត)
+const QUIET_KEY = "tracker_quiet_v1";
+const MISS_HIDE_KEY = "tracker_miss_hidden_v1";   // ខែដែលបានលាក់ការរំលឹកលើទំព័រដើម
+let quietDays = [];
+const saveQuiet = () => {
+  const cut = shiftMonth(todayStr().slice(0,7), -3);
+  quietDays = [...new Set(quietDays)].filter(d => d.slice(0,7) >= cut).sort();
+  lsSet(userKey(QUIET_KEY), JSON.stringify(quietDays)); pushSettings();
+};
 const saveRecurring = () => { lsSet(userKey(RECUR_KEY), JSON.stringify(recurring)); pushSettings(); };
 
 // ផ្ទុកចំណាំរបស់អ្នកប្រើដែលកំពុងចូល
@@ -1365,10 +1403,12 @@ function loadUserNotes(){
   try { recurring = JSON.parse(lsGet(userKey(RECUR_KEY)) || "[]") || []; } catch(e){ recurring = []; }
   if(!Array.isArray(recurring)) recurring = [];
   bankRules = readJSON(userKey(BANK_RULES_KEY));
+  try { quietDays = JSON.parse(lsGet(userKey(QUIET_KEY)) || "[]") || []; } catch(e){ quietDays = []; }
+  if(!Array.isArray(quietDays)) quietDays = [];
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
-  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY].forEach(base=>{
+  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY].forEach(base=>{
     const v = lsGet(base + "__" + oldName);
     if(v !== null){ lsSet(base + "__" + newName, v); lsDel(base + "__" + oldName); }
   });
@@ -1643,13 +1683,14 @@ function showApp(){
 }
 
 /* ================= ប្តូរទំព័រ ================= */
-const VIEW_SECTION = { bank:"bank", search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
-const VIEW_TITLE = { bank:"យកពីធនាគារ", search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
+const VIEW_SECTION = { missing:"missing", bank:"bank", search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
+const VIEW_TITLE = { missing:"ថ្ងៃភ្លេចបញ្ចូល", bank:"យកពីធនាគារ", search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
 
 function showView(v, push = true){
   if(!VIEW_SECTION[v]) v = "home";
   if(v === "form" && !form) v = "home";
   currentView = v;
+  if(v === "missing") renderMissing();
   if(v === "search"){ setTimeout(()=> $("qInput").focus(), 60); renderSearch(); }
   if(v === "settings"){ renderCatSettings(); renderNoteSettings(); renderBudgetSettings(); renderRecurringSettings(); $("setRate").value = KHR_RATE; $("setUser").textContent = currentUser ? currentUser.username : ""; }
 
@@ -2002,7 +2043,7 @@ function saveForm(){
   if(!$("fDueField").hidden && $("fDue").value) data.due = $("fDue").value; else if(form.id) data.due = "";
   if(!$("fRecurWrap").hidden && $("fRecur").checked && !form.id){
     recurring.push({ id: "r" + Date.now().toString(36), type: form.type, cat: form.cat, note, amount, currency: form.cur,
-                     day: parseInt(date.slice(8,10), 10), last: date.slice(0,7) });
+                     day: parseInt(date.slice(8,10), 10), last: date.slice(0,7), start: date.slice(0,7), done: [date.slice(0,7)] });
     saveRecurring();
   }
   if(isE && form.type === "expense" && !form.depOf && form.pay === "dep"){
@@ -2868,18 +2909,20 @@ function renderAlerts(){
   };
   const today = todayStr(), ym = today.slice(0,7), dayNow = +today.slice(8,10);
 
-  // 🔁 ប្រចាំខែ
+  // 🔁 ប្រចាំខែ — ខែដែលភ្លេច (អាចជ្រើសខែ) ; មិនបញ្ចូលស្ទួន
   recurring.forEach(r=>{
-    if(r.last >= ym) return;
-    const day = Math.min(r.day, daysInMonth(ym));
-    if(dayNow < day) return;
-    add("", "🔁", (r.type === "income" ? "ចំណូល៖ " : "ចំណាយ៖ ") + r.cat + (r.note ? " · " + r.note : ""),
-      fmtAmt(r.amount, r.currency) + " · ប្រចាំខែ ថ្ងៃទី " + khNum(r.day),
-      [["បញ្ចូល", ()=>{
-        entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date: ym + "-" + String(day).padStart(2,"0"),
-          type: r.type, category: r.cat, note: r.note || "", amount: r.amount, currency: r.currency });
-        r.last = ym; saveRecurring(); saveEntries(); render(); toast("🔁 បានបញ្ចូល " + r.cat);
-      }], ["រំលង", ()=>{ r.last = ym; saveRecurring(); renderAlerts(); }, true]]);
+    const miss = recurMissing(r);
+    if(!miss.length) return;
+    const title = (r.type === "income" ? "ចំណូល៖ " : "ចំណាយ៖ ") + r.cat + (r.note ? " · " + r.note : "");
+    if(miss.length === 1){
+      const m = miss[0];
+      add("", "🔁", title, fmtAmt(r.amount, r.currency) + " · " + monthLabel(m) + " · ថ្ងៃទី " + khNum(r.day),
+        [["បញ្ចូល", ()=>{ addRecurFor(r, m); saveRecurring(); saveEntries(); render(); toast("🔁 បានបញ្ចូល " + r.cat); }],
+         ["រំលង", ()=>{ markRecurDone(r, m); saveRecurring(); renderAlerts(); }, true]]);
+      return;
+    }
+    add("warn", "🔁", title + " · ភ្លេច " + khNum(miss.length) + " ខែ", fmtAmt(r.amount, r.currency) + " ក្នុងមួយខែ · ចុច «ជ្រើសខែ»",
+      [["ជ្រើសខែ", ()=> openRecurPicker(r, miss)]]);
   });
 
   // ⏰ ថ្ងៃកំណត់សង — ខ្ចី/សង
@@ -2902,12 +2945,147 @@ function renderAlerts(){
       [["បង់", ()=> openSettleForm(d)]]);
   });
 
+  // 📅 ថ្ងៃភ្លេចបញ្ចូល — រំលឹកម្តងក្នុងមួយខែ (ចុងខែ ថ្ងៃ ២៥+ ឬ ដើមខែក្រោយ ថ្ងៃ ១–៧)
+  const missYm = dayNow >= 25 ? ym : dayNow <= 7 ? shiftMonth(ym, -1) : "";
+  if(missYm && lsGet(userKey(MISS_HIDE_KEY)) !== missYm){
+    const n = missingDays(missYm).length;
+    if(n) add("warn", "📅", monthLabel(missYm) + " មាន " + khNum(n) + " ថ្ងៃមិនទាន់បញ្ចូល", "ចុច «បំពេញ» ដើម្បីបញ្ចូលតាមថ្ងៃ",
+      [["បំពេញ", ()=>{ missMonth = missYm; showView("missing"); }], ["លាក់", ()=>{ lsSet(userKey(MISS_HIDE_KEY), missYm); renderAlerts(); }, true]]);
+  }
+
   // ⚠️ ថវិកា (ខែបច្ចុប្បន្ន)
   budgetRows(ym).filter(b => b.pct >= 80).forEach(b=>{
     add(b.pct >= 100 ? "bad" : "warn", b.pct >= 100 ? "🚨" : "⚠️",
       (b.pct >= 100 ? "លើសថវិកា " : "ជិតដល់ថវិកា ") + b.cat, "ចាយ " + fmtUSD(b.spent) + " / " + fmtUSD(b.budget) + " (" + khNum(Math.round(b.pct)) + "%)",
       [["មើល", ()=>{ selMonth = ym; render(); showView("month"); }, true]]);
   });
+}
+
+/* ================= 📅 ថ្ងៃភ្លេចបញ្ចូល ================= */
+let missMonth = todayStr().slice(0,7);
+// ថ្ងៃក្នុងខែ ym (រហូតដល់ម្សិលមិញ) ដែលគ្មានប្រតិបត្តិការសោះ — ចាប់ពីថ្ងៃដែលចាប់ផ្តើមប្រើ
+function missingDays(ym){
+  if(!entries.length) return [];
+  const has = new Set(entries.map(e => e.date)), quiet = new Set(quietDays);
+  const first = entries.reduce((m, e) => e.date && e.date < m ? e.date : m, "9999");
+  const t = new Date(); t.setDate(t.getDate() - 1);
+  const yest = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+  const out = [];
+  for(let d = 1; d <= daysInMonth(ym); d++){
+    const ds = ym + "-" + String(d).padStart(2,"0");
+    if(ds > yest) break;
+    if(ds < first || has.has(ds) || quiet.has(ds)) continue;
+    out.push(ds);
+  }
+  return out;
+}
+const KM_WEEKDAYS = ["អាទិត្យ","ច័ន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"];
+function renderMissing(){
+  $("msLabel").textContent = monthLabel(missMonth);
+  $("msNext").disabled = missMonth >= todayStr().slice(0,7);
+  const days = missingDays(missMonth), list = $("msList");
+  list.innerHTML = "";
+  $("msAllQuiet").hidden = days.length < 2;
+  if(!days.length){ list.innerHTML = `<div class="empty">🎉 បានបញ្ចូលគ្រប់ថ្ងៃហើយ</div>`; return; }
+  days.forEach(ds=>{
+    const r = document.createElement("div");
+    r.className = "miss-row";
+    const wd = new Date(+ds.slice(0,4), +ds.slice(5,7) - 1, +ds.slice(8,10)).getDay();
+    r.innerHTML = `<span class="md">${khDate(ds)}<small>ថ្ងៃ${KM_WEEKDAYS[wd]}</small></span>
+      <button type="button" class="mi">＋ ចំណូល</button><button type="button" class="me">－ ចំណាយ</button><button type="button" class="mq">គ្មាន</button>`;
+    const go = type => { openForm(type); $("fDate").value = ds; renderForm(); };
+    r.querySelector(".mi").addEventListener("click", ()=> go("income"));
+    r.querySelector(".me").addEventListener("click", ()=> go("expense"));
+    r.querySelector(".mq").addEventListener("click", ()=>{ quietDays.push(ds); saveQuiet(); renderMissing(); renderMissLink(); renderAlerts(); });
+    list.appendChild(r);
+  });
+}
+function renderMissLink(){
+  const n = missingDays(selMonth).length, b = $("mMissLink");
+  b.hidden = !n;
+  b.textContent = "📅 មាន " + khNum(n) + " ថ្ងៃមិនទាន់បញ្ចូល ក្នុង" + monthLabel(selMonth) + " ›";
+}
+$("mMissLink").addEventListener("click", ()=>{ missMonth = selMonth; showView("missing"); });
+$("msPrev").addEventListener("click", ()=>{ missMonth = shiftMonth(missMonth, -1); renderMissing(); });
+$("msNext").addEventListener("click", ()=>{ missMonth = shiftMonth(missMonth, 1); renderMissing(); });
+$("msAllQuiet").addEventListener("click", ()=>{
+  const days = missingDays(missMonth);
+  if(!confirm("បញ្ជាក់ថា " + khNum(days.length) + " ថ្ងៃនេះ គ្មានចំណូល/ចំណាយ?")) return;
+  quietDays.push(...days); saveQuiet(); renderMissing(); renderMissLink(); renderAlerts();
+});
+
+/* ================= 🔁 ប្រចាំខែ — ខែភ្លេច / ការពារស្ទួន ================= */
+const recurDate = (r, m) => m + "-" + String(Math.min(r.day, daysInMonth(m))).padStart(2, "0");
+// មានក្នុងខែនោះរួចហើយ? (បញ្ចូលពី 🔁 ឬ បញ្ចូលដោយដៃ ដូចគ្នា)
+function hasRecurEntry(r, m){
+  return entries.some(e => e.date && e.date.slice(0,7) === m && (e.recur === r.id ||
+    (e.type === r.type && e.category === r.cat && Number(e.amount) === Number(r.amount) &&
+     (e.currency || "USD") === (r.currency || "USD") && (e.note || "").trim() === (r.note || "").trim())));
+}
+function markRecurDone(r, m){
+  if(!r.start) r.start = r.last || m;
+  r.done = [...new Set([...(r.done || []), m])].sort().slice(-24);
+  if(!r.last || m > r.last) r.last = m;
+}
+function recurMissing(r){
+  const ym = todayStr().slice(0,7), dayNow = +todayStr().slice(8,10);
+  const base = r.start || r.last || ym, done = new Set(r.done || []);
+  const out = [];
+  for(let m = shiftMonth(ym, -11); m <= ym; m = shiftMonth(m, 1)){
+    if(m <= base || done.has(m)) continue;
+    if(m === ym && dayNow < Math.min(r.day, daysInMonth(m))) continue;
+    if(hasRecurEntry(r, m)){ done.add(m); continue; }
+    out.push(m);
+  }
+  return out;
+}
+function addRecurFor(r, m){
+  markRecurDone(r, m);
+  if(hasRecurEntry(r, m)) return false;          // មានរួចហើយ → រក្សាតែ ១
+  entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date: recurDate(r, m),
+    type: r.type, category: r.cat, note: r.note || "", amount: r.amount, currency: r.currency, recur: r.id });
+  return true;
+}
+// បើបញ្ចូលជាន់គ្នា (ឧ. ពីទូរស័ព្ទ និង iPad) → លុបចោល រក្សាតែ ១ ក្នុងមួយខែ
+function dedupeRecurEntries(){
+  const seen = new Set(), before = entries.length;
+  entries = entries.filter(e=>{
+    if(!e.recur) return true;
+    const k = e.recur + "|" + (e.date || "").slice(0,7);
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  return entries.length !== before;
+}
+function openRecurPicker(r, months){
+  const box = $("recurPick");
+  const sel = new Set(months);
+  const draw = ()=>{
+    box.innerHTML = `<div class="rp-h"><b></b><button type="button" class="rp-x" aria-label="បិទ">✕</button></div>
+      <div class="mini-label" style="margin:2px 0 8px">ជ្រើសខែដែលត្រូវបញ្ចូល (${fmtAmt(r.amount, r.currency)} / ខែ)</div>
+      <div class="rp-chips">${months.map(m => `<button type="button" class="chip${sel.has(m) ? " on" : ""}" data-m="${m}">${monthLabel(m)}</button>`).join("")}</div>
+      <div class="btn-row" style="margin-top:10px">
+        <button type="button" class="btn ghost rp-skip">រំលងខែមិនជ្រើស</button>
+        <button type="button" class="btn rp-ok"${sel.size ? "" : " disabled"}>✅ បញ្ចូល ${khNum(sel.size)} ខែ</button>
+      </div>`;
+    box.querySelector("b").textContent = "🔁 " + r.cat + (r.note ? " · " + r.note : "");
+    box.querySelectorAll(".rp-chips .chip").forEach(c => c.addEventListener("click", ()=>{
+      sel.has(c.dataset.m) ? sel.delete(c.dataset.m) : sel.add(c.dataset.m); draw(); }));
+    box.querySelector(".rp-x").addEventListener("click", ()=>{ box.hidden = true; });
+    box.querySelector(".rp-skip").addEventListener("click", ()=>{
+      months.filter(m => !sel.has(m)).forEach(m => markRecurDone(r, m));
+      saveRecurring(); box.hidden = true; renderAlerts(); toast("បានរំលងខែមិនជ្រើស");
+    });
+    box.querySelector(".rp-ok").addEventListener("click", ()=>{
+      let n = 0;
+      [...sel].sort().forEach(m => { if(addRecurFor(r, m)) n++; });
+      saveRecurring(); saveEntries(); box.hidden = true; render();
+      toast("🔁 បានបញ្ចូល " + khNum(n) + " ខែ");
+    });
+  };
+  draw();
+  box.hidden = false;
+  box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 /* ================= ថវិកាប្រចាំខែ ================= */
@@ -2963,9 +3141,18 @@ function renderRecurringSettings(){
     d.className = "rec-item";
     d.innerHTML = `<span class="bub" style="background:${catStyle(r.cat).bg}">${catStyle(r.cat).icon}</span>
       <span class="rt"><b></b><small>${r.type === "income" ? "ចំណូល" : "ចំណាយ"} · ${fmtAmt(r.amount, r.currency)} · ថ្ងៃទី ${khNum(r.day)} រៀងរាល់ខែ</small></span>
-      <button type="button" aria-label="លុប">✕</button>`;
+      <label class="rm">📅 ខែ<input type="month" aria-label="ជ្រើសខែ" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px"></label>
+      <button type="button" class="rx" aria-label="លុប">✕</button>`;
     d.querySelector("b").textContent = r.cat + (r.note ? " · " + r.note : "");
-    d.querySelector("button").addEventListener("click", ()=>{
+    const mi = d.querySelector("input[type=month]");
+    mi.max = todayStr().slice(0,7);
+    mi.addEventListener("change", ()=>{
+      const m = mi.value; mi.value = "";
+      if(!m) return;
+      if(addRecurFor(r, m)){ saveRecurring(); saveEntries(); render(); toast("🔁 បានបញ្ចូល " + monthLabel(m)); }
+      else { saveRecurring(); toast("⚠️ " + monthLabel(m) + " មានរួចហើយ — រក្សាទុកតែ ១"); }
+    });
+    d.querySelector(".rx").addEventListener("click", ()=>{
       if(!confirm("ឈប់បញ្ចូល «" + r.cat + "» រៀងរាល់ខែ?")) return;
       recurring = recurring.filter(x => x.id !== r.id);
       saveRecurring();
@@ -3584,6 +3771,7 @@ function toast(msg){
 }
 
 function render(){
+  if(dedupeRecurEntries()) saveEntries();   // 🔁 ស្ទួន → រក្សាតែ ១
   cacheEntries();
   renderHome();
   renderAlerts();
@@ -3594,7 +3782,9 @@ function render(){
   renderSavings();
   renderEvents();
   renderDebts();
+  renderMissLink();
   if(currentView === "search") renderSearch();
+  if(currentView === "missing") renderMissing();
 }
 
 /* ពង្រីកទំហំទាំងមូល តាមទទឹងអេក្រង់ — អេក្រង់ធំ = អក្សរធំ */
