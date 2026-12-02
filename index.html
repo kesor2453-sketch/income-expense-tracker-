@@ -202,6 +202,20 @@
   .bud-in{display:flex;align-items:center;gap:10px;padding:5px 0;}
   .bud-in .bn2{flex:1;min-width:0;font-size:14.5px;}
   .bud-in input{width:110px;font-family:var(--font);font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;text-align:right;}
+  /* bank import history */
+  .bh-item{border-bottom:1px solid var(--line-soft);padding:10px 0;}
+  .bh-item:last-child{border-bottom:none;}
+  .bh-head{display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;text-align:left;font-family:var(--font);color:var(--ink);}
+  .bh-head .bt{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.4;word-break:break-word;}
+  .bh-head .bt small{display:block;font-weight:500;color:var(--soft);font-size:12.5px;}
+  .bh-head .tg{color:var(--soft);font-size:13px;}
+  .bh-body{margin-top:8px;}
+  .bh-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13.5px;}
+  .bh-row .bd{color:var(--soft);width:62px;flex-shrink:0;}
+  .bh-row .bn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bh-row b.income{color:var(--green);} .bh-row b.expense{color:var(--exp);}
+  .bh-row button{border:none;background:var(--exp-bg);color:var(--exp);width:30px;height:30px;border-radius:9px;flex-shrink:0;}
+  .bh-del{margin-top:8px;width:100%;border:1.5px solid var(--exp);background:#fff;color:var(--exp);border-radius:12px;padding:10px;font-weight:700;font-size:14px;font-family:var(--font);}
   /* recurring list */
   #recurPick{margin-top:10px;border:1.5px solid var(--green);}
   .rp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15.5px;}
@@ -899,6 +913,10 @@
       <div class="sec-label" id="bkRevHead" hidden><span id="bkCount"></span><button type="button" class="text-btn" id="bkAll">ជ្រើសទាំងអស់</button></div>
       <div id="bkList"></div>
       <button type="button" class="btn" id="bkImport" hidden style="margin-top:6px"></button>
+      <div class="card" id="bkHistCard" style="margin-top:16px" hidden>
+        <div class="card-h"><span>📂 បានបញ្ចូលពីធនាគាររួច</span></div>
+        <div id="bkHist"></div>
+      </div>
       <div class="mini-label" style="text-align:center;margin-top:14px">🔒 សារ និងឯកសារ ត្រូវបានអានតែនៅក្នុងទូរស័ព្ទប៉ុណ្ណោះ — មានតែប្រតិបត្តិការដែលអ្នកចុចបញ្ចូលទើបត្រូវរក្សាទុក</div>
     </section>
 
@@ -1332,7 +1350,7 @@ function pushSettings(){
     try{
       await apiCall("saveSettings", { username: currentUser.username, token: currentUser.token,
         settings: { cats: userCats, notes: customNotes, hidden: hiddenNotes, goals: goalTargets, rate: KHR_RATE,
-                    budgets, recurring, bankRules, quiet: quietDays } });
+                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports } });
     }catch(e){ console.error("saveSettings failed", e); }
   }, 600);
 }
@@ -1349,6 +1367,7 @@ function applyServerSettings(st){
   if(Array.isArray(st.recurring)) lsSet(userKey(RECUR_KEY), JSON.stringify(st.recurring));
   if(st.bankRules) lsSet(userKey(BANK_RULES_KEY), JSON.stringify(st.bankRules));
   if(Array.isArray(st.quiet)) lsSet(userKey(QUIET_KEY), JSON.stringify(st.quiet));
+  if(Array.isArray(st.imports)) lsSet(userKey(BANK_IMPORTS_KEY), JSON.stringify(st.imports));
 }
 const ucat = type => (userCats[type] = userCats[type] || { added: [], hidden: [] });
 function catsFor(type){
@@ -1379,6 +1398,8 @@ let budgets = {};
 let recurring = [];
 const saveBudgets = () => { lsSet(userKey(BUDGET_KEY), JSON.stringify(budgets)); pushSettings(); };
 // ថ្ងៃដែលអ្នកប្រើបញ្ជាក់ថា «គ្មានការកត់ត្រា» (មិនរំលឹកទៀត)
+const BANK_IMPORTS_KEY = "tracker_bank_imports_v1";   // ប្រវត្តិការបញ្ចូលពីធនាគារ
+let bankImports = [];
 const QUIET_KEY = "tracker_quiet_v1";
 const MISS_HIDE_KEY = "tracker_miss_hidden_v1";   // ខែដែលបានលាក់ការរំលឹកលើទំព័រដើម
 let quietDays = [];
@@ -1405,10 +1426,12 @@ function loadUserNotes(){
   bankRules = readJSON(userKey(BANK_RULES_KEY));
   try { quietDays = JSON.parse(lsGet(userKey(QUIET_KEY)) || "[]") || []; } catch(e){ quietDays = []; }
   if(!Array.isArray(quietDays)) quietDays = [];
+  try { bankImports = JSON.parse(lsGet(userKey(BANK_IMPORTS_KEY)) || "[]") || []; } catch(e){ bankImports = []; }
+  if(!Array.isArray(bankImports)) bankImports = [];
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
-  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1"].forEach(base=>{
+  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1", "tracker_bank_imports_v1"].forEach(base=>{
     const v = lsGet(base + "__" + oldName);
     if(v !== null){ lsSet(base + "__" + newName, v); lsDel(base + "__" + oldName); }
   });
@@ -3641,6 +3664,74 @@ function markSelf(rows){
   rows.forEach(r=>{ if(!r.dup && r.party && me.includes(nameKey(r.party))){ r.xfer = true; r.on = false; } });
 }
 
+/* ---- 📂 ប្រវត្តិការបញ្ចូលពីធនាគារ (មើល / លុប) ---- */
+const saveBankImports = () => { lsSet(userKey(BANK_IMPORTS_KEY), JSON.stringify(bankImports)); pushSettings(); };
+const bhOpen = new Set();
+function renderBankHistory(){
+  const card = $("bkHistCard"), box = $("bkHist");
+  if(!card) return;
+  const groups = {};
+  entries.forEach(e=>{
+    if(!e.bankRef && !e.bankBatch) return;
+    const k = e.bankBatch || "old";
+    (groups[k] = groups[k] || []).push(e);
+  });
+  const metas = bankImports.filter(b => groups[b.id]);
+  if(groups.old) metas.push({ id: "old", at: "", name: "🏦 បញ្ចូលមុននេះ" });
+  card.hidden = !metas.length;
+  box.innerHTML = "";
+  metas.forEach(m=>{
+    const list = groups[m.id].slice().sort((a, b) => a.date.localeCompare(b.date));
+    const inc = sumOf(list.filter(e => e.type === "income")).t, exp = sumOf(list.filter(e => e.type === "expense")).t;
+    const d1 = list[0].date, d2 = list[list.length - 1].date;
+    const range = d1 === d2 ? khDate(d1) : khDate(d1).replace(/ ២០\S+$/, "") + " – " + khDate(d2);
+    const it = document.createElement("div");
+    it.className = "bh-item";
+    const open = bhOpen.has(m.id);
+    it.innerHTML = `<button type="button" class="bh-head"><span class="bt"></span><span class="tg">${open ? "▲" : "▼"}</span></button>`;
+    const bt = it.querySelector(".bt");
+    bt.textContent = m.name;
+    const sm = document.createElement("small");
+    sm.textContent = khNum(list.length) + " ប្រតិបត្តិការ · " + range + " · ＋" + fmtUSD(inc) + " / －" + fmtUSD(exp) + (m.at ? " · បញ្ចូលថ្ងៃ " + khDate(m.at) : "");
+    bt.appendChild(sm);
+    it.querySelector(".bh-head").addEventListener("click", ()=>{ open ? bhOpen.delete(m.id) : bhOpen.add(m.id); renderBankHistory(); });
+    if(open){
+      const body = document.createElement("div");
+      body.className = "bh-body";
+      list.forEach(e=>{
+        const r = document.createElement("div");
+        r.className = "bh-row";
+        r.innerHTML = `<span class="bd">${khNum(+e.date.slice(8,10))} ${monthName(e.date.slice(0,7))}</span><span class="bn"></span>
+          <b class="${e.type}">${e.type === "income" ? "＋" : "－"}${fmtAmt(e.amount, e.currency)}</b><button type="button" aria-label="លុប">✕</button>`;
+        r.querySelector(".bn").textContent = (e.note ? e.note + " · " : "") + e.category;
+        r.querySelector("button").addEventListener("click", ()=>{
+          if(!confirm("លុបប្រតិបត្តិការនេះ?")) return;
+          entries = entries.filter(x => x.id !== e.id);
+          saveEntries(); render(); toast("បានលុប");
+        });
+        body.appendChild(r);
+      });
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "bh-del";
+      del.textContent = "🗑️ លុបទាំងអស់ " + khNum(list.length) + " ប្រតិបត្តិការ";
+      del.addEventListener("click", ()=>{
+        if(!confirm("លុប «" + m.name + "» ទាំង " + khNum(list.length) + " ប្រតិបត្តិការ? (អាចបញ្ចូលម្តងទៀតបាន)")) return;
+        const ids = new Set(list.map(e => e.id));
+        entries = entries.filter(x => !ids.has(x.id));
+        bankImports = bankImports.filter(b => b.id !== m.id);
+        bhOpen.delete(m.id);
+        saveBankImports(); saveEntries(); render();
+        bankRows.forEach(r => { r.dup = entries.some(e => e.bankRef === r.ref); });
+        renderBankRows();
+        toast("🗑️ បានលុប " + khNum(ids.size) + " ប្រតិបត្តិការ");
+      });
+      body.appendChild(del);
+      it.appendChild(body);
+    }
+    box.appendChild(it);
+  });
+}
+
 /* ---- ទំព័រ ---- */
 function renderBankRows(){
   const list = $("bkList");
@@ -3679,8 +3770,10 @@ function renderBankRows(){
     list.appendChild(d);
   });
 }
-function setBankRows(rows, emptyMsg){
+let bankSource = "";
+function setBankRows(rows, emptyMsg, source){
   bankRows = rows || [];
+  bankSource = source || "";
   renderBankRows();
   if(!bankRows.length) $("bkList").innerHTML = `<div class="empty">${emptyMsg}</div>`;
   else setTimeout(()=> $("bkRevHead").scrollIntoView({ block: "start", behavior: "smooth" }), 50);
@@ -3700,7 +3793,7 @@ $("bkClip").addEventListener("click", async ()=>{
 $("bkRead").addEventListener("click", ()=>{
   const t = $("bkText").value.trim();
   if(!t){ $("bkText").focus(); return; }
-  setBankRows(parseBankText(t), "រកមិនឃើញចំនួនលុយក្នុងសារទេ — សូមពិនិត្យថាបាន Copy សារពេញ");
+  setBankRows(parseBankText(t), "រកមិនឃើញចំនួនលុយក្នុងសារទេ — សូមពិនិត្យថាបាន Copy សារពេញ", "🔔 សារជូនដំណឹង");
 });
 $("bkFile").addEventListener("change", async ev=>{
   const f = ev.target.files && ev.target.files[0];
@@ -3711,7 +3804,7 @@ $("bkFile").addEventListener("change", async ev=>{
       : /\.(csv|txt)$/i.test(f.name) && !/,|;|\t/.test((await f.slice(0, 2000).text())) ? parseBankText(await f.text(), "", false)
       : await parseSheetFile(f);
     $("bkFileName").textContent = "📄 " + f.name;
-    setBankRows(rows, "រកមិនឃើញប្រតិបត្តិការក្នុងឯកសារនេះទេ — សូមផ្ញើឯកសារគំរូមកអ្នកបង្កើតកម្មវិធី ដើម្បីកែ");
+    setBankRows(rows, "រកមិនឃើញប្រតិបត្តិការក្នុងឯកសារនេះទេ — សូមផ្ញើឯកសារគំរូមកអ្នកបង្កើតកម្មវិធី ដើម្បីកែ", "📄 " + f.name);
   }catch(err){
     console.error(err);
     $("bkFileName").textContent = "📄 " + f.name + " — អានមិនបាន";
@@ -3798,7 +3891,7 @@ $("bkPhoto").addEventListener("change", async ev=>{
     rows = rows.filter(r => seen.has(r.ref) ? false : (seen.add(r.ref), true));
     setProg(1);
     msg.textContent = "✅ អានរួច " + khNum(files.length) + " រូប — សូមពិនិត្យចំនួន និងថ្ងៃខែ មុនចុចបញ្ចូល";
-    setBankRows(rows, "រកមិនឃើញសារធនាគារក្នុងរូបទេ — សូមថតឲ្យឃើញសារច្បាស់ ឬប្រើ 🔔 Paste សារ");
+    setBankRows(rows, "រកមិនឃើញសារធនាគារក្នុងរូបទេ — សូមថតឲ្យឃើញសារច្បាស់ ឬប្រើ 🔔 Paste សារ", "📷 រូបថត " + khNum(files.length) + " រូប");
   }catch(err){
     console.error(err);
     msg.textContent = navigator.onLine === false ? "ត្រូវការអ៊ីនធឺណិត ដើម្បីទាញយកកម្មវិធីអានអក្សរលើកដំបូង" : "អានរូបមិនបាន — សូមសាកម្តងទៀត";
@@ -3814,9 +3907,13 @@ $("bkAll").addEventListener("click", ()=>{
 $("bkImport").addEventListener("click", ()=>{
   const pick = bankRows.filter(r => r.on);
   if(!pick.length) return;
+  const batch = "b" + Date.now().toString(36);
+  bankImports.unshift({ id: batch, at: todayStr(), name: bankSource || "🏦 ធនាគារ" });
+  bankImports = bankImports.slice(0, 60);
+  saveBankImports();
   pick.forEach((r, i)=>{
     entries.push({ id: Date.now().toString(36) + i + Math.random().toString(36).slice(2,6), date: r.date, type: r.type,
-      category: r.cat, note: r.note.trim(), amount: r.amount, currency: r.currency, bankRef: r.ref });
+      category: r.cat, note: r.note.trim(), amount: r.amount, currency: r.currency, bankRef: r.ref, bankBatch: batch });
     if(r.party) bankRules[r.type + "|" + r.party.toLowerCase()] = r.cat;   // ចងចាំប្រភេទសម្រាប់លើកក្រោយ
   });
   saveBankRules();
@@ -3852,6 +3949,7 @@ function render(){
   renderEvents();
   renderDebts();
   renderMissLink();
+  renderBankHistory();
   if(currentView === "search") renderSearch();
   if(currentView === "missing") renderMissing();
 }
