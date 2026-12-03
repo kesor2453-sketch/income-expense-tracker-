@@ -266,7 +266,17 @@
   .bk-chk{width:22px;height:22px;margin-top:8px;accent-color:var(--green);flex-shrink:0;}
   .bk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
   .bk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-  .bk-date{font-family:var(--font);font-size:15px;padding:7px 8px;border:1.5px solid var(--line);border-radius:10px;max-width:150px;}
+  .bk-meta{display:flex;gap:8px;}
+  .bk-meta label,.bk-party{display:flex;align-items:center;gap:5px;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--card);font-size:15px;}
+  .bk-meta label{flex:1;min-width:0;}
+  .bk-meta input,.bk-party input{border:none;background:none;font-family:var(--font);font-size:16px;padding:8px 0;width:100%;min-width:0;color:var(--ink);outline:none;}
+  .bk-cur{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 9px;font-size:13px;font-weight:700;color:var(--soft);}
+  .bk-cats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .bk-cats::-webkit-scrollbar{display:none;}
+  .bk-c{flex-shrink:0;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px 5px 5px;font-family:var(--font);font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;}
+  .bk-c span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;}
+  .bk-c.on{border-color:var(--green);background:#E6F4EA;color:var(--green);}
+  .bk-c-new{padding:5px 12px;color:var(--green);border-style:dashed;}
   .bk-type{border:none;border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:700;}
   .bk-type.income{background:var(--inc-bg);color:var(--inc);}
   .bk-type.expense{background:var(--exp-bg);color:var(--exp);}
@@ -894,6 +904,7 @@
       <div class="card" id="bkPhotoBox">
         <div class="mini-label" style="margin:0 2px 10px">ពេលសារ ABA / ACLEDA លោតមក → ថតអេក្រង់ (ប៊ូតុងចំហៀង + បង្កើនសំឡេង) → ជ្រើសរូបនៅទីនេះ — កម្មវិធីនឹងអានអក្សរដោយខ្លួនឯង (ជ្រើសបានច្រើនរូប)</div>
         <label class="file-btn"><input type="file" id="bkPhoto" accept="image/*" multiple>📷 ជ្រើសរូបថតអេក្រង់</label>
+        <button type="button" class="btn ghost" id="bkPastePhoto" style="margin-top:8px">📋 Paste រូបដែលបាន Copy</button>
         <div id="bkPhotoMsg" class="mini-label" style="margin-top:8px"></div>
         <div class="bk-prog" id="bkProg" hidden><i></i></div>
       </div>
@@ -1830,7 +1841,7 @@ function renderEntries(container, list, emptyMsg){
     const ev = isEvent(e);
     const label = dk ? dk.label + " " + (e.note || "") : sv ? (e.type === "expense" ? "ដាក់សន្សំ" : "ដកប្រាក់សន្សំ")
       : ev ? (e.item || (e.type === "expense" ? "ចាយ" : "លុយចូល")) : e.category;
-    const subline = ev ? (e.note || "") : (e.note && !dk ? e.note : "");
+    const subline = ev ? (e.note || "") : [e.note && !dk ? e.note : "", e.party ? "👤 " + e.party : "", e.time ? "🕒 " + e.time : ""].filter(Boolean).join(" · ");
     let badge = "";
     if(ev && Number(e.depTotal) > 0){
       const st = depositStatus(e);
@@ -3382,6 +3393,17 @@ function ymd(y, m, d){
   return y + "-" + String(m).padStart(2,"0") + "-" + String(d).padStart(2,"0");
 }
 // ស្វែងរកថ្ងៃខែក្នុងអត្ថបទ (dd-mm-yyyy, yyyy-mm-dd, "Nov 20, 2026", "20 Nov 2026", "២០ វិច្ឆិកា ២០២៦" ...)
+// ម៉ោង → "HH:MM" (04:49 PM / ០២:១៧ល្ងាច / 14:05)
+function findTime(text){
+  const t = enDigits(text);
+  const m = t.match(/(?:^|[^\d:.])(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.|ព្រឹក|ថ្ងៃត្រង់|រសៀល|ល្ងាច|យប់)?(?![\d:])/i);
+  if(!m) return "";
+  let h = +m[1]; const mi = +m[2], ap = (m[3] || "").toLowerCase();
+  if(h > 23 || mi > 59) return "";
+  if(/^p|រសៀល|ល្ងាច|យប់/.test(ap) && h < 12) h += 12;
+  if(/^a|ព្រឹក/.test(ap) && h === 12) h = 0;
+  return String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+}
 function findDate(text){
   const t = enDigits(text);
   let m;
@@ -3464,8 +3486,9 @@ function makeRow(o){
   const ref = o.ref ? "ref:" + o.ref : "h:" + hashText([o.date, o.amount, o.currency, type, (o.raw || o.note || "").replace(/\s+/g," ").trim()].join("|"));
   const dup = entries.some(e => e.bankRef === ref);
   const maybe = !dup && entries.some(e => e.date === o.date && Number(e.amount) === Number(o.amount) && (e.currency || "USD") === o.currency && e.type === type);
-  return { date: o.date || todayStr(), type, amount: o.amount, currency: o.currency, note: (o.note || "").slice(0, 80),
-           party: o.party || "", cat: guessCat(type, o.party || "", o.raw || o.note || ""), ref, dup, maybe, on: !dup && !maybe };
+  return { date: o.date || todayStr(), time: o.time || findTime(o.raw || o.note || ""), type, amount: o.amount, currency: o.currency,
+           note: "", party: (o.party || o.note || "").slice(0, 60),
+           cat: guessCat(type, o.party || "", o.raw || o.note || ""), ref, dup, maybe, on: !dup && !maybe };
 }
 
 /* ---- ១) សារជូនដំណឹង (Notification) ---- */
@@ -3486,7 +3509,7 @@ function parseBankText(text, fallbackDate, pairXfer){
     const type = findDirection(c), party = findParty(c);
     const first = c.split("\n").map(l => l.trim()).find(l => /[A-Za-z\u1780-\u17FF]{3}/.test(l)) || c;
     rows.push(makeRow({ date: findDate(c) || fallbackDate || todayStr(), type, amount: a.amount, currency: a.currency,
-      party, note: party || maskAcc(first).slice(0, 60), ref: findRef(c), raw: c }));
+      party, note: party || (findAmount(first) ? "" : maskAcc(first).slice(0, 60)), ref: findRef(c), raw: c }));
   });
   if(pairXfer !== false) markTransfers(rows);
   markSelf(rows);
@@ -3736,7 +3759,7 @@ function renderBankHistory(){
         r.className = "bh-row";
         r.innerHTML = `<span class="bd">${khNum(+e.date.slice(8,10))} ${monthName(e.date.slice(0,7))}</span><span class="bn"></span>
           <b class="${e.type}">${e.type === "income" ? "＋" : "－"}${fmtAmt(e.amount, e.currency)}</b><button type="button" aria-label="លុប">✕</button>`;
-        r.querySelector(".bn").textContent = (e.note ? e.note + " · " : "") + e.category;
+        r.querySelector(".bn").textContent = ((e.party || e.note) ? (e.party || e.note) + " · " : "") + e.category;
         r.querySelector("button").addEventListener("click", ()=>{
           if(!confirm("លុបប្រតិបត្តិការនេះ?")) return;
           entries = entries.filter(x => x.id !== e.id);
@@ -3778,34 +3801,44 @@ function renderBankRows(){
   bankRows.forEach((r, i)=>{
     const d = document.createElement("div");
     d.className = "bk-row" + (r.on ? "" : " off");
+    const cats = [...new Set([...catsFor(r.type), r.cat])];
     d.innerHTML = `
       <input type="checkbox" class="bk-chk"${r.on ? " checked" : ""} aria-label="ជ្រើស">
       <div class="bk-main">
         <div class="bk-top">
-          <input type="date" class="bk-date" value="${r.date}">
           <button type="button" class="bk-type ${r.type}">${r.type === "income" ? "＋ ចំណូល" : "－ ចំណាយ"}</button>
           <b class="bk-amt ${r.type}">${fmtAmt(r.amount, r.currency)}</b>
+          <button type="button" class="bk-cur" aria-label="ប្តូររូបិយប័ណ្ណ">${r.currency === "KHR" ? "៛ រៀល" : "$ ដុល្លារ"}</button>
         </div>
-        <input type="text" class="bk-note" placeholder="ចំណាំ">
-        <select class="bk-cat">${[...new Set([...catsFor(r.type), r.cat])].map(c => `<option${c === r.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">✏️ សរសេរប្រភេទថ្មី...</option></select>
+        <div class="bk-meta">
+          <label>📅<input type="date" class="bk-date" value="${r.date}"></label>
+          <label>🕒<input type="time" class="bk-time" value="${r.time || ""}"></label>
+        </div>
+        <label class="bk-party">👤<input type="text" placeholder="ឈ្មោះ (អ្នកផ្ញើ / ហាង)"></label>
+        <div class="bk-cats">${cats.map(c => { const cs = catStyle(c); return `<button type="button" class="bk-c${c === r.cat ? " on" : ""}" data-c="${esc(c)}"><span style="background:${cs.bg}">${cs.icon}</span>${esc(c)}</button>`; }).join("")}<button type="button" class="bk-c bk-c-new">＋ ថ្មី</button></div>
         <div class="bk-newcat" hidden><input type="text" class="bk-note" placeholder="សរសេរឈ្មោះប្រភេទ ឧ. ថ្លៃសិក្សា" maxlength="30"><button type="button">✓</button></div>
+        <input type="text" class="bk-note bk-memo" placeholder="📝 ចំណាំ (ស្រេចចិត្ត)">
         ${r.dup ? `<small class="bk-dup">⚠️ បានបញ្ចូលរួចហើយ</small>` : r.xfer ? `<small class="bk-dup">🔁 ប្រហែលជាផ្ទេរលុយរវាងគណនីខ្លួនឯង — មិនបានជ្រើសទេ</small>` : r.maybe ? `<small class="bk-dup">⚠️ ប្រហែលមានរួចហើយ (ថ្ងៃ និងចំនួនដូចគ្នា)</small>` : ""}
       </div>`;
-    d.querySelector(".bk-note").value = r.note;
+    d.querySelector(".bk-party input").value = r.party || "";
+    d.querySelector(".bk-memo").value = r.note || "";
     d.querySelector(".bk-chk").addEventListener("change", ev=>{ r.on = ev.target.checked; renderBankRows(); });
     d.querySelector(".bk-date").addEventListener("change", ev=>{ r.date = ev.target.value || r.date; });
-    d.querySelector(".bk-note").addEventListener("input", ev=>{ r.note = ev.target.value; });
-    const sel = d.querySelector(".bk-cat"), nc = d.querySelector(".bk-newcat"), ni = nc.querySelector("input");
-    sel.addEventListener("change", ()=>{
-      if(sel.value !== "__new"){ r.cat = sel.value; return; }
-      sel.hidden = true; nc.hidden = false; ni.focus();
-    });
+    d.querySelector(".bk-time").addEventListener("change", ev=>{ r.time = ev.target.value; });
+    d.querySelector(".bk-party input").addEventListener("input", ev=>{ r.party = ev.target.value; });
+    d.querySelector(".bk-memo").addEventListener("input", ev=>{ r.note = ev.target.value; });
+    d.querySelector(".bk-cur").addEventListener("click", ()=>{ r.currency = r.currency === "KHR" ? "USD" : "KHR"; renderBankRows(); });
+    const strip = d.querySelector(".bk-cats"), nc = d.querySelector(".bk-newcat"), ni = nc.querySelector("input");
+    strip.querySelectorAll(".bk-c[data-c]").forEach(b => b.addEventListener("click", ()=>{
+      r.cat = b.dataset.c;
+      strip.querySelectorAll(".bk-c").forEach(x => x.classList.toggle("on", x === b));
+    }));
+    strip.querySelector(".bk-c-new").addEventListener("click", ()=>{ nc.hidden = false; ni.focus(); });
     const doneNew = ()=>{
       const name = ni.value.trim();
       if(name){
         if(addCat(r.type, name)) toast("បានបន្ថែមប្រភេទ «" + name + "»");
         r.cat = name;
-        // សារផ្សេងទៀតពីឈ្មោះដដែល → ប្រភេទដដែល
         bankRows.forEach(x => { if(x !== r && x.type === r.type && x.party && x.party === r.party) x.cat = name; });
       }
       renderBankRows();
@@ -3817,6 +3850,8 @@ function renderBankRows(){
       r.cat = guessCat(r.type, r.party, r.note);
       renderBankRows();
     });
+    // ប្រភេទដែលបានជ្រើស → រំកិលឲ្យឃើញ
+    requestAnimationFrame(()=>{ const on = strip.querySelector(".bk-c.on"); if(on) strip.scrollLeft = on.offsetLeft - 8; });
     list.appendChild(d);
   });
 }
@@ -3917,9 +3952,32 @@ function ocrToText(data){
   });
   return out;
 }
-$("bkPhoto").addEventListener("change", async ev=>{
+$("bkPhoto").addEventListener("change", ev=>{
   const files = [...(ev.target.files || [])];
   ev.target.value = "";
+  readPhotos(files);
+});
+// 📋 Paste រូបដែលបាន Copy (ឧ. ពី Shortcut «ថតអេក្រង់ → Copy»)
+$("bkPastePhoto").addEventListener("click", async ()=>{
+  const msg = $("bkPhotoMsg");
+  try{
+    if(!navigator.clipboard || !navigator.clipboard.read) throw new Error("nosupport");
+    const items = await navigator.clipboard.read(), files = [];
+    for(const it of items){
+      const t = it.types.find(x => x.startsWith("image/"));
+      if(t){ const b = await it.getType(t); files.push(new File([b], "clip.png", { type: t })); }
+      else if(it.types.includes("text/plain")){
+        const txt = await (await it.getType("text/plain")).text();
+        if(findAmount(txt)){ $("bkText").value = txt; document.querySelector('#bkMode [data-m=paste]').click(); $("bkRead").click(); return; }
+      }
+    }
+    if(!files.length){ msg.textContent = "គ្មានរូបក្នុង Clipboard ទេ — សូមថតអេក្រង់ ហើយ Copy ម្តងទៀត"; return; }
+    readPhotos(files);
+  }catch(e){
+    msg.textContent = "ទូរស័ព្ទនេះមិនអនុញ្ញាតឲ្យ Paste រូប — សូមប្រើ «📷 ជ្រើសរូបថតអេក្រង់» ជំនួស";
+  }
+});
+async function readPhotos(files){
   if(!files.length) return;
   const msg = $("bkPhotoMsg"), bar = $("bkProg");
   const setProg = v => { bar.hidden = false; bar.firstElementChild.style.width = Math.round(v * 100) + "%"; };
@@ -3947,7 +4005,7 @@ $("bkPhoto").addEventListener("change", async ev=>{
     msg.textContent = navigator.onLine === false ? "ត្រូវការអ៊ីនធឺណិត ដើម្បីទាញយកកម្មវិធីអានអក្សរលើកដំបូង" : "អានរូបមិនបាន — សូមសាកម្តងទៀត";
   }
   setTimeout(()=> { bar.hidden = true; }, 600);
-});
+}
 
 $("bkAll").addEventListener("click", ()=>{
   const all = bankRows.every(r => r.on);
@@ -3963,7 +4021,8 @@ $("bkImport").addEventListener("click", ()=>{
   saveBankImports();
   pick.forEach((r, i)=>{
     entries.push({ id: Date.now().toString(36) + i + Math.random().toString(36).slice(2,6), date: r.date, type: r.type,
-      category: r.cat, note: r.note.trim(), amount: r.amount, currency: r.currency, bankRef: r.ref, bankBatch: batch });
+      category: r.cat, note: (r.note || "").trim(), amount: r.amount, currency: r.currency, bankRef: r.ref, bankBatch: batch,
+      ...(r.party && r.party.trim() ? { party: r.party.trim() } : {}), ...(r.time ? { time: r.time } : {}) });
     if(r.party) bankRules[r.type + "|" + r.party.toLowerCase()] = r.cat;   // ចងចាំប្រភេទសម្រាប់លើកក្រោយ
   });
   saveBankRules();
