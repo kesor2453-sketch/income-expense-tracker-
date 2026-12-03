@@ -260,6 +260,9 @@
   .file-btn input{display:none;}
   .bk-row{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;}
   .bk-row.off{opacity:.55;}
+  .bk-newcat{display:flex;gap:6px;}
+  .bk-newcat input{flex:1;min-width:0;}
+  .bk-newcat button{border:none;background:var(--green);color:#fff;border-radius:12px;width:46px;font-size:18px;font-weight:700;}
   .bk-chk{width:22px;height:22px;margin-top:8px;accent-color:var(--green);flex-shrink:0;}
   .bk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
   .bk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -3784,14 +3787,31 @@ function renderBankRows(){
           <b class="bk-amt ${r.type}">${fmtAmt(r.amount, r.currency)}</b>
         </div>
         <input type="text" class="bk-note" placeholder="ចំណាំ">
-        <select class="bk-cat">${catsFor(r.type).map(c => `<option${c === r.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <select class="bk-cat">${[...new Set([...catsFor(r.type), r.cat])].map(c => `<option${c === r.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">✏️ សរសេរប្រភេទថ្មី...</option></select>
+        <div class="bk-newcat" hidden><input type="text" class="bk-note" placeholder="សរសេរឈ្មោះប្រភេទ ឧ. ថ្លៃសិក្សា" maxlength="30"><button type="button">✓</button></div>
         ${r.dup ? `<small class="bk-dup">⚠️ បានបញ្ចូលរួចហើយ</small>` : r.xfer ? `<small class="bk-dup">🔁 ប្រហែលជាផ្ទេរលុយរវាងគណនីខ្លួនឯង — មិនបានជ្រើសទេ</small>` : r.maybe ? `<small class="bk-dup">⚠️ ប្រហែលមានរួចហើយ (ថ្ងៃ និងចំនួនដូចគ្នា)</small>` : ""}
       </div>`;
     d.querySelector(".bk-note").value = r.note;
     d.querySelector(".bk-chk").addEventListener("change", ev=>{ r.on = ev.target.checked; renderBankRows(); });
     d.querySelector(".bk-date").addEventListener("change", ev=>{ r.date = ev.target.value || r.date; });
     d.querySelector(".bk-note").addEventListener("input", ev=>{ r.note = ev.target.value; });
-    d.querySelector(".bk-cat").addEventListener("change", ev=>{ r.cat = ev.target.value; });
+    const sel = d.querySelector(".bk-cat"), nc = d.querySelector(".bk-newcat"), ni = nc.querySelector("input");
+    sel.addEventListener("change", ()=>{
+      if(sel.value !== "__new"){ r.cat = sel.value; return; }
+      sel.hidden = true; nc.hidden = false; ni.focus();
+    });
+    const doneNew = ()=>{
+      const name = ni.value.trim();
+      if(name){
+        if(addCat(r.type, name)) toast("បានបន្ថែមប្រភេទ «" + name + "»");
+        r.cat = name;
+        // សារផ្សេងទៀតពីឈ្មោះដដែល → ប្រភេទដដែល
+        bankRows.forEach(x => { if(x !== r && x.type === r.type && x.party && x.party === r.party) x.cat = name; });
+      }
+      renderBankRows();
+    };
+    nc.querySelector("button").addEventListener("click", doneNew);
+    ni.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doneNew(); } });
     d.querySelector(".bk-type").addEventListener("click", ()=>{
       r.type = r.type === "income" ? "expense" : "income";
       r.cat = guessCat(r.type, r.party, r.note);
