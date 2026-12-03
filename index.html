@@ -202,6 +202,16 @@
   .bud-in{display:flex;align-items:center;gap:10px;padding:5px 0;}
   .bud-in .bn2{flex:1;min-width:0;font-size:14.5px;}
   .bud-in input{width:110px;font-family:var(--font);font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;text-align:right;}
+  .hfrom{position:relative;display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12.5px;color:#fff;}
+  .hfrom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;}
+  .fav-row{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .fav-row::-webkit-scrollbar{display:none;}
+  .fav{flex-shrink:0;display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:6px 11px 6px 6px;font-family:var(--font);color:var(--ink);text-align:left;}
+  .fav .fi{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex-shrink:0;}
+  .fav .ft{display:flex;flex-direction:column;line-height:1.3;font-size:14px;font-weight:700;white-space:nowrap;}
+  .fav .ft small{font-weight:700;font-size:13px;}
+  .fav.expense .ft small{color:var(--exp);} .fav.income .ft small{color:var(--inc);}
+  .fav.on{border-color:var(--green);background:#E6F4EA;}
   /* bank import history */
   .bh-item{border-bottom:1px solid var(--line-soft);padding:10px 0;}
   .bh-item:last-child{border-bottom:none;}
@@ -702,7 +712,7 @@
           <span>សល់ពីខែមុន: <b id="hCarry">$0</b></span>
           <span>លុយនៅសល់សរុប: <b id="hHave">$0</b></span>
         </div>
-        <div id="hFrom" style="opacity:.75;font-size:12px;margin-top:4px"></div>
+        <label class="hfrom">📅 <span id="hFrom"></span> ✎<input type="month" id="hFromIn" aria-label="ជ្រើសខែចាប់ផ្តើមគិត"></label>
       </div>
       <div id="alerts"></div>
       <div class="card" id="recurPick" hidden></div>
@@ -751,6 +761,10 @@
     <section class="view" id="view-form">
       <div class="card">
         <button type="button" class="bank-link" id="fBankLink" data-go="bank">🏦 យកពីធនាគារ ABA / ACLEDA (សារជូនដំណឹង ឬ Statement) ›</button>
+        <div class="field" style="margin-bottom:12px" id="fFavField" hidden>
+          <label>⚡ កត់ញឹកញាប់ — ចុចដើម្បីបំពេញភ្លាម</label>
+          <div class="fav-row" id="fFav"></div>
+        </div>
         <div class="field" style="margin-bottom:12px" id="fCatField">
           <label>ប្រភេទ</label>
           <div class="cat-pick" id="fCatPick"></div>
@@ -1165,6 +1179,7 @@
           <input type="month" id="setBalStart">
         </div>
         <div class="mini-label" style="margin:-4px 2px 0">ប្រតិបត្តិការមុនខែនេះ មិនគិតបញ្ចូលក្នុង «សល់ពីខែមុន» និង «លុយនៅសល់សរុប» ទេ</div>
+        <button type="button" class="btn ghost" id="balAuto" style="margin-top:10px">↺ គិតចាប់ពីខែដែលចាប់ផ្តើមកត់</button>
       </div>
     </section>
 
@@ -1376,7 +1391,7 @@ function pushSettings(){
     try{
       await apiCall("saveSettings", { username: currentUser.username, token: currentUser.token,
         settings: { cats: userCats, notes: customNotes, hidden: hiddenNotes, goals: goalTargets, rate: KHR_RATE,
-                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports, balStart } });
+                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports, balFrom: balStartUser } });
     }catch(e){ console.error("saveSettings failed", e); }
   }, 600);
 }
@@ -1394,7 +1409,7 @@ function applyServerSettings(st){
   if(st.bankRules) lsSet(userKey(BANK_RULES_KEY), JSON.stringify(st.bankRules));
   if(Array.isArray(st.quiet)) lsSet(userKey(QUIET_KEY), JSON.stringify(st.quiet));
   if(Array.isArray(st.imports)) lsSet(userKey(BANK_IMPORTS_KEY), JSON.stringify(st.imports));
-  if(/^\d{4}-\d{2}$/.test(st.balStart || "")) lsSet(userKey(BAL_START_KEY), st.balStart);
+  if(typeof st.balFrom === "string") lsSet(userKey(BAL_START_KEY), /^\d{4}-\d{2}$/.test(st.balFrom) ? st.balFrom : "");
 }
 const ucat = type => (userCats[type] = userCats[type] || { added: [], hidden: [] });
 function catsFor(type){
@@ -1425,8 +1440,15 @@ let budgets = {};
 let recurring = [];
 const saveBudgets = () => { lsSet(userKey(BUDGET_KEY), JSON.stringify(budgets)); pushSettings(); };
 // ថ្ងៃដែលអ្នកប្រើបញ្ជាក់ថា «គ្មានការកត់ត្រា» (មិនរំលឹកទៀត)
-const BAL_START_KEY = "tracker_bal_start_v1";       // គិតសមតុល្យចាប់ពីខែ (លំនាំដើម ២០២៦)
-let balStart = "2026-08";
+const BAL_START_KEY = "tracker_bal_from_v2";   // ខែដែលអ្នកប្រើជ្រើសដោយខ្លួនឯង (ទទេ = ចាប់ពីខែដែលចាប់ផ្តើមកត់)
+let balStartUser = "";
+let balStart = todayStr().slice(0,7);
+// អ្នកប្រើម្នាក់ៗ៖ ខែដែលខ្លួនជ្រើស ឬ ខែនៃប្រតិបត្តិការដំបូងបង្អស់
+function refreshBalStart(){
+  if(balStartUser){ balStart = balStartUser; return; }
+  const first = entries.reduce((m, e) => e.date && e.date < m ? e.date : m, "9999");
+  balStart = first === "9999" ? todayStr().slice(0,7) : first.slice(0,7);
+}
 // សល់ពីខែមុន = ចំណូល − ចំណាយ ចាប់ពី balStart ដល់មុនខែ ym
 const carryBefore = ym => signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) >= balStart && e.date.slice(0,7) < ym)).t;
 const BANK_IMPORTS_KEY = "tracker_bank_imports_v1";   // ប្រវត្តិការបញ្ចូលពីធនាគារ
@@ -1459,8 +1481,7 @@ function loadUserNotes(){
   if(!Array.isArray(quietDays)) quietDays = [];
   try { bankImports = JSON.parse(lsGet(userKey(BANK_IMPORTS_KEY)) || "[]") || []; } catch(e){ bankImports = []; }
   if(!Array.isArray(bankImports)) bankImports = [];
-  balStart = /^\d{4}-\d{2}$/.test(lsGet(userKey(BAL_START_KEY)) || "") ? lsGet(userKey(BAL_START_KEY)) : "2026-08";
-  if(balStart === "2026-01") balStart = "2026-08";   // លំនាំដើមចាស់ → ខែសីហា ២០២៦
+  balStartUser = /^\d{4}-\d{2}$/.test(lsGet(userKey(BAL_START_KEY)) || "") ? lsGet(userKey(BAL_START_KEY)) : "";
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
@@ -1795,6 +1816,8 @@ function renderHome(){
   const carry = selMonth < balStart ? 0 : carryBefore(selMonth);
   $("hCarry").textContent = fmtUSD(carry);
   $("hFrom").textContent = "គិតចាប់ពី" + monthLabel(balStart);
+  $("hFromIn").value = balStart;
+  $("hFromIn").max = todayStr().slice(0,7);
   $("hHave").textContent = fmtUSD(carry + net.t);
   $("hInc").textContent = fmtUSD(inc.t);
   $("hExp").textContent = fmtUSD(exp.t);
@@ -1964,6 +1987,7 @@ function renderForm(){
   });
 
   renderFormEntries();
+  renderFav();
 
   // ចំណាំរហ័ស (គ្រប់គ្រងនៅ ការកំណត់)
   const wrap = $("fChips");
@@ -1990,6 +2014,50 @@ function renderForm(){
       chip.classList.toggle("on");
     });
     wrap.appendChild(chip);
+  });
+}
+
+/* ⚡ កត់ញឹកញាប់ — ចំណាយ/ចំណូលដដែលៗ (ប្រភេទ + ចំណាំ + ចំនួន ដូចគ្នា ≥ ៣ ដង ក្នុង ៩០ ថ្ងៃ) */
+function frequentItems(type){
+  const d = new Date(); d.setDate(d.getDate() - 90);
+  const since = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const map = {};
+  flowEntries().forEach(e=>{
+    if(e.type !== type || !e.date || e.date < since) return;
+    const note = (e.note || "").trim();
+    const k = [e.category, note, Number(e.amount), e.currency || "USD"].join("|");
+    const m = map[k] = map[k] || { cat: e.category, note, amount: Number(e.amount), currency: e.currency || "USD", n: 0, last: "" };
+    m.n++; if(e.date > m.last) m.last = e.date;
+  });
+  return Object.values(map).filter(m => m.n >= 3 && catsFor(type).includes(m.cat))
+    .sort((a, b) => (b.n - a.n) || b.last.localeCompare(a.last)).slice(0, 8);
+}
+function renderFav(){
+  const plain = !form.id && form.cat !== SAVE_CAT && form.cat !== DEBT_CAT && form.cat !== EVENT_CAT;
+  const list = plain ? frequentItems(form.type) : [];
+  $("fFavField").hidden = !list.length;
+  const row = $("fFav");
+  row.innerHTML = "";
+  list.forEach(f=>{
+    const cs = catStyle(f.cat), b = document.createElement("button");
+    b.type = "button";
+    b.className = "fav " + form.type;
+    b.innerHTML = `<span class="fi" style="background:${cs.bg}">${cs.icon}</span><span class="ft"><span></span><small>${fmtAmt(f.amount, f.currency)}</small></span>`;
+    b.querySelector(".ft span").textContent = f.note || f.cat;
+    b.addEventListener("click", ()=>{
+      form.cat = f.cat; form.cur = f.currency;
+      form.chips = new Set();
+      const notes = notesFor(f.cat), parts = f.note ? f.note.split(/,\s*/) : [];
+      const typed = [];
+      parts.forEach(p => notes.includes(p) ? form.chips.add(p) : typed.push(p));
+      $("fNote").value = typed.join(", ");
+      $("fAmount").value = f.amount;
+      renderForm();
+      row.querySelectorAll(".fav").forEach(x => x.classList.toggle("on", x.querySelector(".ft span").textContent === (f.note || f.cat) && x.querySelector("small").textContent === fmtAmt(f.amount, f.currency)));
+      $("fSave").scrollIntoView({ block: "center", behavior: "smooth" });
+      toast("⚡ " + (f.note || f.cat) + " " + fmtAmt(f.amount, f.currency) + " — ចុច រក្សាទុក");
+    });
+    row.appendChild(b);
   });
 }
 
@@ -2867,12 +2935,15 @@ $("saveRate").addEventListener("click", ()=>{
   render();
   toast("$1 = " + r.toLocaleString("en-US") + "៛");
 });
-$("setBalStart").addEventListener("change", ()=>{
-  const v = $("setBalStart").value;
-  if(!/^\d{4}-\d{2}$/.test(v)) return;
-  balStart = v; lsSet(userKey(BAL_START_KEY), v); pushSettings(); render();
-  toast("គិតលុយនៅសល់ចាប់ពី " + monthLabel(v));
-});
+function setBalFrom(v){
+  balStartUser = /^\d{4}-\d{2}$/.test(v || "") ? v : "";
+  lsSet(userKey(BAL_START_KEY), balStartUser); pushSettings(); render();
+  $("setBalStart").value = balStart;
+  toast(balStartUser ? "គិតលុយនៅសល់ចាប់ពី" + monthLabel(v) : "គិតចាប់ពីខែដែលចាប់ផ្តើមកត់ (" + monthLabel(balStart) + ")");
+}
+$("setBalStart").addEventListener("change", ()=> setBalFrom($("setBalStart").value));
+$("balAuto").addEventListener("click", ()=> setBalFrom(""));
+$("hFromIn").addEventListener("change", ()=>{ const v = $("hFromIn").value; if(v) setBalFrom(v); });
 $("changeUser").addEventListener("click", async ()=>{
   if(!currentUser) return;
   const n = prompt("ឈ្មោះអ្នកប្រើថ្មី៖", currentUser.username);
@@ -4046,6 +4117,7 @@ function toast(msg){
 }
 
 function render(){
+  refreshBalStart();
   if(dedupeRecurEntries()) saveEntries();   // 🔁 ស្ទួន → រក្សាតែ ១
   cacheEntries();
   renderHome();
