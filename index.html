@@ -99,7 +99,8 @@
   .qa-strip::-webkit-scrollbar{display:none;}
   .qa-strip input{flex-shrink:0;width:150px;font-family:var(--font);font-size:16px;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);outline:none;}
   .qa-strip input:focus{border-color:var(--green);width:200px;}
-  .qa-favs,.qa-chips{display:contents;}
+  .qa-favs{display:contents;}
+  .qa-chiprow:empty{display:none;}
   .qa-strip .chip{flex-shrink:0;white-space:nowrap;padding:6px 12px;}
   .qa-fav{background:var(--inc-bg);border-color:transparent;}
   .qa-fav b{font-weight:700;} .qa-fav.expense b{color:var(--exp);} .qa-fav.income b{color:var(--inc);}
@@ -949,8 +950,8 @@
       <div class="qa-strip">
         <input type="text" id="qNote" placeholder="📝 ចំណាំ..." enterkeyhint="done">
         <span class="qa-favs" id="qFav"></span>
-        <span class="qa-chips" id="qChips"></span>
       </div>
+      <div class="qa-strip qa-chiprow" id="qChips"></div>
       <div class="kp" id="qKeys">
         <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="del" class="op">⌫</button>
         <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="+" class="op">＋</button>
