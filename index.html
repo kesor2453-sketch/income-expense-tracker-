@@ -55,7 +55,9 @@
   body.has-tabs .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;
     background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
-  .tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;color:var(--faint);font-size:11.5px;font-weight:600;}
+  .tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0;color:var(--faint);font-size:11.5px;font-weight:600;font-family:var(--font);}
+  .tabbar button img{width:30px;height:30px;padding:3px;border-radius:12px;filter:grayscale(1);opacity:.55;transition:all .2s;}
+  .tabbar button.on img{filter:none;opacity:1;background:var(--inc-bg);transform:translateY(-1px) scale(1.06);}
   .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .tabbar button.on{color:var(--green);}
   .tabbar .tab-add{justify-self:center;width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;margin-top:-26px;
@@ -64,11 +66,20 @@
   .sum-tabs{margin-bottom:12px;}
   .sec-label .text-btn{font-size:13.5px;}
   /* ផ្សេងៗ */
-  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .more-it{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;color:var(--ink);font-family:var(--font);}
-  .more-it .mi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:4px;}
-  .more-it b{font-size:15.5px;}
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .more-it{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:none;border-radius:24px;padding:14px 14px 16px;color:var(--ink);font-family:var(--font);min-height:150px;
+    box-shadow:0 6px 18px rgba(30,50,44,.08);transition:transform .15s;}
+  .more-it:active{transform:scale(.97);}
+  .more-it img{width:64px;height:64px;margin:0 0 8px -4px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.15));}
+  .more-it b{font-size:16px;}
   .more-it small{font-size:12.5px;color:var(--soft);min-height:1.3em;}
+  .more-it::after{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.35);}
+  .g-sav{background:linear-gradient(145deg,#FDF1DC,#F6DDB0);}
+  .g-debt{background:linear-gradient(145deg,#E6EEFB,#C9DAF5);}
+  .g-evt{background:linear-gradient(145deg,#FCE6F0,#F5C7DB);}
+  .g-bank{background:linear-gradient(145deg,#E3F4EA,#BFE5CF);}
+  .g-search{background:linear-gradient(145deg,#EEF0F7,#D6DBEC);}
+  .g-miss{background:linear-gradient(145deg,#FFF5D9,#FBE3A3);}
   /* ⊕ បញ្ចូលរហ័ស — ពេញមួយអេក្រង់ គ្មានអូសចុះ */
   #view-add.active{display:flex;flex-direction:column;gap:8px;
     height:calc((var(--vh, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--z, 1) - 96px);
@@ -106,6 +117,8 @@
   #view-add.save .qa-type button.on[data-t="expense"]{color:#A87A2E;}
   #view-add.save .qa-cats button .cb{font-size:10.5px;color:var(--soft);font-weight:600;}
   .btn.sv-dep{background:#A87A2E;}
+  .btn-ic{display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-ic img{width:28px;height:28px;}
   .qa-amt.save-expense #qVal{color:#A87A2E;} .qa-amt.save-income #qVal{color:var(--exp);}
   .qa-strip .chip{flex-shrink:0;white-space:nowrap;padding:6px 12px;}
   .qa-fav{background:var(--inc-bg);border-color:transparent;}
@@ -729,6 +742,9 @@
     .chip{background:var(--card);color:var(--ink);border-color:var(--line);}
     .chip.on{background:var(--green);color:#fff;border-color:var(--green);}
     .login .card{background:var(--card);}
+    .more-it{box-shadow:none;color:#1F2A27;}
+    .more-it small{color:#4D5A56;}
+    .tabbar button.on img{background:rgba(108,192,138,.18);}
   }
 </style>
 </head>
@@ -969,12 +985,12 @@
     <!-- 📂 ផ្សេងៗ -->
     <section class="view" id="view-more">
       <div class="more-grid">
-        <button type="button" class="more-it" data-go="savings"><span class="mi" style="background:#FBF3E2">🐷</span><b>សន្សំប្រាក់</b><small id="tSave"></small></button>
-        <button type="button" class="more-it" data-go="debt"><span class="mi" style="background:#E2E9F3">🤝</span><b>ជំពាក់ / សង</b><small id="tDebt"></small></button>
-        <button type="button" class="more-it" data-go="event"><span class="mi" style="background:#F3E3EE">🎊</span><b>កម្មវិធី</b><small id="tEvt"></small></button>
-        <button type="button" class="more-it" data-go="bank"><span class="mi" style="background:#E6F4EA">🏦</span><b>យកពីធនាគារ</b><small>រូបថត / Statement</small></button>
-        <button type="button" class="more-it" data-go="search"><span class="mi" style="background:#EDF0EE">🔍</span><b>ស្វែងរក</b><small>គ្រប់ប្រតិបត្តិការ</small></button>
-        <button type="button" class="more-it" data-go="missing"><span class="mi" style="background:#FFF4D6">📅</span><b>ថ្ងៃភ្លេចបញ្ចូល</b><small>បំពេញតាមថ្ងៃ</small></button>
+        <button type="button" class="more-it g-sav" data-go="savings"><img src="icons/menu/savings.png" alt=""><b>សន្សំប្រាក់</b><small id="tSave"></small></button>
+        <button type="button" class="more-it g-debt" data-go="debt"><img src="icons/menu/debt.png" alt=""><b>ជំពាក់ / សង</b><small id="tDebt"></small></button>
+        <button type="button" class="more-it g-evt" data-go="event"><img src="icons/menu/event.png" alt=""><b>កម្មវិធី</b><small id="tEvt"></small></button>
+        <button type="button" class="more-it g-bank" data-go="bank"><img src="icons/menu/bank.png" alt=""><b>យកពីធនាគារ</b><small>រូបថត / Statement</small></button>
+        <button type="button" class="more-it g-search" data-go="search"><img src="icons/menu/search.png" alt=""><b>ស្វែងរក</b><small>គ្រប់ប្រតិបត្តិការ</small></button>
+        <button type="button" class="more-it g-miss" data-go="missing"><img src="icons/menu/missing.png" alt=""><b>ថ្ងៃភ្លេចបញ្ចូល</b><small>បំពេញតាមថ្ងៃ</small></button>
       </div>
     </section>
 
@@ -1194,8 +1210,8 @@
         <div class="det" id="sDet"></div>
       </div>
       <div class="share-row" style="grid-template-columns:1fr 1fr">
-        <button type="button" class="btn sv-dep" id="sDep">🐷 ដាក់សន្សំ</button>
-        <button type="button" class="btn ghost" id="sWd">📤 ដកចេញ</button>
+        <button type="button" class="btn sv-dep btn-ic" id="sDep"><img src="icons/menu/deposit.png" alt="">ដាក់សន្សំ</button>
+        <button type="button" class="btn ghost btn-ic" id="sWd"><img src="icons/menu/withdraw.png" alt="">ដកចេញ</button>
       </div>
       <div class="card">
         <div class="field" style="margin-bottom:10px">
@@ -1328,11 +1344,11 @@
 </div>
 
 <nav class="tabbar" id="tabbar" hidden>
-  <button type="button" data-tab="home" data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>ដើម</span></button>
-  <button type="button" data-tab="sum" data-go="month"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg><span>សង្ខេប</span></button>
+  <button type="button" data-tab="home" data-go="home"><img src="icons/menu/home.png" alt=""><span>ដើម</span></button>
+  <button type="button" data-tab="sum" data-go="month"><img src="icons/menu/sum.png" alt=""><span>សង្ខេប</span></button>
   <button type="button" class="tab-add" id="tabAdd" aria-label="បញ្ចូលថ្មី"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button type="button" data-tab="more" data-go="more"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>ផ្សេងៗ</span></button>
-  <button type="button" data-tab="settings" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>ការកំណត់</span></button>
+  <button type="button" data-tab="more" data-go="more"><img src="icons/menu/more.png" alt=""><span>ផ្សេងៗ</span></button>
+  <button type="button" data-tab="settings" data-go="settings"><img src="icons/menu/settings.png" alt=""><span>ការកំណត់</span></button>
 </nav>
 <div class="toast" id="toast"></div>
 
