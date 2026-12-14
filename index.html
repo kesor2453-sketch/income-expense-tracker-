@@ -3074,11 +3074,9 @@ function renderAlerts(){
   }
 
   // ⚠️ ថវិកា (ខែបច្ចុប្បន្ន)
-  // ចាយស្មើថវិកា (១០០%) = មិនបង្ហាញ ; លើស (> ១០០%) = 🚨 ; ៨០%–ក្រោម ១០០% = ⚠️
-  budgetRows(ym).filter(b => b.pct >= 80 && Math.abs(b.spent - b.budget) > 0.005).forEach(b=>{
-    const over = b.spent > b.budget;
-    add(over ? "bad" : "warn", over ? "🚨" : "⚠️",
-      (over ? "លើសថវិកា " : "ជិតដល់ថវិកា ") + b.cat, "ចាយ " + fmtUSD(b.spent) + " / " + fmtUSD(b.budget) + " (" + khNum(Math.round(b.pct)) + "%)",
+  // បង្ហាញតែពេលចាយលើសថវិកា (> ១០០%)
+  budgetRows(ym).filter(b => b.spent > b.budget + 0.005).forEach(b=>{
+    add("bad", "🚨", "លើសថវិកា " + b.cat, "ចាយ " + fmtUSD(b.spent) + " / " + fmtUSD(b.budget) + " (" + khNum(Math.round(b.pct)) + "%)",
       [["មើល", ()=>{ selMonth = ym; render(); showView("month"); }, true]]);
   });
 }
