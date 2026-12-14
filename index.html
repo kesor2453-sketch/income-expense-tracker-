@@ -101,6 +101,12 @@
   .qa-strip input:focus{border-color:var(--green);width:200px;}
   .qa-favs{display:contents;}
   .qa-chiprow:empty{display:none;}
+  #view-add.save .qa-strip{display:none;}
+  #view-add.save .qa-cats{grid-template-rows:auto;grid-auto-columns:calc((100% - 24px)/4);}
+  #view-add.save .qa-type button.on[data-t="expense"]{color:#A87A2E;}
+  #view-add.save .qa-cats button .cb{font-size:10.5px;color:var(--soft);font-weight:600;}
+  .btn.sv-dep{background:#A87A2E;}
+  .qa-amt.save-expense #qVal{color:#A87A2E;} .qa-amt.save-income #qVal{color:var(--exp);}
   .qa-strip .chip{flex-shrink:0;white-space:nowrap;padding:6px 12px;}
   .qa-fav{background:var(--inc-bg);border-color:transparent;}
   .qa-fav b{font-weight:700;} .qa-fav.expense b{color:var(--exp);} .qa-fav.income b{color:var(--inc);}
@@ -1187,6 +1193,10 @@
         <div class="v" id="sTotal">$0</div>
         <div class="det" id="sDet"></div>
       </div>
+      <div class="share-row" style="grid-template-columns:1fr 1fr">
+        <button type="button" class="btn sv-dep" id="sDep">🐷 ដាក់សន្សំ</button>
+        <button type="button" class="btn ghost" id="sWd">📤 ដកចេញ</button>
+      </div>
       <div class="sec-label"><span>គោលដៅសន្សំ</span><span style="font-weight:400">ចុចលើគោលដៅ ដើម្បីដាក់សន្សំ</span></div>
       <div id="goalList"></div>
 
@@ -1921,7 +1931,7 @@ function showView(v, push = true){
   document.querySelectorAll("#tabbar [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB_OF[v]));
   if(v === "add") renderQuick();
   document.documentElement.classList.toggle("fit-page", v === "add");
-  $("subTitle").textContent = v === "form" ? formTitle() : (VIEW_TITLE[v] || "");
+  if(v !== "add") $("subTitle").textContent = v === "form" ? formTitle() : (VIEW_TITLE[v] || "");
 
   if(push){ if(location.hash !== "#" + v) history.pushState({inApp:true}, "", "#" + v); }
   else history.replaceState(history.state, "", v === "home" ? location.pathname + location.search : "#" + v);
@@ -2089,6 +2099,7 @@ function openDebtForm(kind, name){
 }
 function openForm(type, cat, entry, presetNote, presetKind){
   if(!entry && cat !== SAVE_CAT && cat !== DEBT_CAT && cat !== EVENT_CAT) return openQuick(type, cat, presetNote);
+  if(!entry && cat === SAVE_CAT) return openQuickSave(type, presetNote);
   const cats = catsFor(type);
   if(!cat){
     const last = lsGet(LAST_CAT_KEY + type);
@@ -2270,9 +2281,17 @@ let qa = null;
 function openQuick(type, cat, note, date){
   type = type === "income" ? "income" : "expense";
   const cats = catsFor(type), last = lsGet(LAST_CAT_KEY + type);
-  qa = { type, cat: cat && cats.includes(cat) ? cat : (cats.includes(last) ? last : cats[0]),
+  qa = { mode: "", type, cat: cat && cats.includes(cat) ? cat : (cats.includes(last) ? last : cats[0]),
          cur: "USD", curManual: false, expr: "", chips: new Set(note ? [note] : []), recur: false,
          date: date || (selMonth === todayStr().slice(0,7) ? todayStr() : selMonth + "-01") };
+  $("qNote").value = "";
+  showView("add");
+}
+// 🐷 សន្សំ៖ ប្រើទំព័រម៉ាស៊ីនគិតលេខដដែល — ប្រភេទ = គោលដៅ
+function openQuickSave(type, goal){
+  qa = { mode: "save", type: type === "income" ? "income" : "expense", cat: SAVE_CAT, goal: goal || (goalNames()[0] || ""),
+         cur: "USD", curManual: false, expr: "", chips: new Set(), recur: false,
+         date: selMonth === todayStr().slice(0,7) ? todayStr() : selMonth + "-01" };
   $("qNote").value = "";
   showView("add");
 }
@@ -2284,9 +2303,14 @@ function qaEval(expr){
 }
 function renderQuick(){
   if(!qa) return;
-  document.querySelectorAll("#qType button").forEach(b => b.classList.toggle("on", b.dataset.t === qa.type));
-  $("subTitle").textContent = qa.type === "income" ? "បញ្ចូលចំណូល" : "បញ្ចូលចំណាយ";
-  $("qAmtBox").className = "qa-amt " + qa.type;
+  const sv = qa.mode === "save";
+  $("view-add").classList.toggle("save", sv);
+  document.querySelectorAll("#qType button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.t === qa.type);
+    b.textContent = sv ? (b.dataset.t === "expense" ? "🐷 ដាក់សន្សំ" : "📤 ដកចេញ") : (b.dataset.t === "expense" ? "－ ចំណាយ" : "＋ ចំណូល");
+  });
+  $("subTitle").textContent = sv ? (qa.type === "expense" ? "ដាក់ប្រាក់សន្សំ" : "ដកប្រាក់សន្សំ") : qa.type === "income" ? "បញ្ចូលចំណូល" : "បញ្ចូលចំណាយ";
+  $("qAmtBox").className = "qa-amt " + (sv ? "save-" + qa.type : qa.type);
   const v = qaEval(qa.expr);
   $("qVal").textContent = qa.expr ? (qa.cur === "KHR" ? Math.round(v).toLocaleString("en-US") : v.toLocaleString("en-US", { maximumFractionDigits: 2 })) : "0";
   $("qExpr").textContent = /[+\-]/.test(qa.expr) ? qa.expr.replace(/-/g, " − ").replace(/\+/g, " + ") : "";
@@ -2297,9 +2321,40 @@ function renderQuick(){
   const yStr = y.getFullYear() + "-" + String(y.getMonth()+1).padStart(2,"0") + "-" + String(y.getDate()).padStart(2,"0");
   $("qDateLbl").textContent = qa.date === todayStr() ? "ថ្ងៃនេះ" : qa.date === yStr ? "ម្សិលមិញ" : khDate(qa.date);
   $("qRecur").classList.toggle("on", qa.recur);
+  $("qRecur").hidden = qa.mode === "save" && qa.type === "income";
   // ប្រភេទ
   const box = $("qCats");
   box.innerHTML = "";
+  if(sv){
+    const all = savingsEntries();
+    const goals = [...goalNames()];
+    if(all.some(e => !(e.note || "").trim()) || !goals.length) goals.push("");
+    goals.forEach(g=>{
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = g === qa.goal ? "on" : "";
+      const bal = saveBal(all.filter(e => (e.note || "").trim() === g)).t;
+      b.innerHTML = `<span class="ci" style="background:#F3EAD6">${g ? goalIcon(g) : "🐷"}</span><span class="cn"></span><span class="cb">${fmtUSD(bal)}</span>`;
+      b.querySelector(".cn").textContent = g || "គ្មានគោលដៅ";
+      b.addEventListener("click", ()=>{ qa.goal = g; renderQuick(); });
+      box.appendChild(b);
+    });
+    const nb = document.createElement("button");
+    nb.type = "button";
+    nb.innerHTML = `<span class="ci" style="background:var(--line-soft)">＋</span><span class="cn">គោលដៅថ្មី</span>`;
+    nb.addEventListener("click", ()=>{
+      const n = (prompt("ឈ្មោះគោលដៅថ្មី (ឧ. ទិញផ្ទះ, ទិញទូរស័ព្ទ)") || "").trim();
+      if(!n) return;
+      addNote(SAVE_CAT, n);
+      qa.goal = n;
+      renderQuick();
+      toast("បានបង្កើតគោលដៅ «" + n + "»");
+    });
+    box.appendChild(nb);
+    requestAnimationFrame(()=>{ const on = box.querySelector(".on"); if(on) box.scrollLeft = Math.max(0, on.offsetLeft - 8); });
+    $("qChips").innerHTML = ""; $("qFav").innerHTML = "";
+    return;
+  }
   catsFor(qa.type).forEach(c=>{
     const cs = catStyle(c), b = document.createElement("button");
     b.type = "button";
@@ -2345,6 +2400,7 @@ $("qType").addEventListener("click", e=>{
   const b = e.target.closest("button");
   if(!b || !qa || qa.type === b.dataset.t) return;
   qa.type = b.dataset.t;
+  if(qa.mode === "save"){ renderQuick(); return; }
   const cats = catsFor(qa.type), last = lsGet(LAST_CAT_KEY + qa.type);
   qa.cat = cats.includes(last) ? last : cats[0];
   qa.chips = new Set();
@@ -2385,6 +2441,27 @@ $("qNote").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefa
 function saveQuick(){
   const amount = qaEval(qa.expr);
   if(!(amount > 0)){ toast("សូមវាយចំនួនទឹកប្រាក់"); return; }
+  if(qa.mode === "save"){
+    const goal = qa.goal || "", date = qa.date || todayStr();
+    if(qa.type === "income"){   // ដក → មិនគួរលើសប្រាក់ដែលមាន
+      const have = saveBal(savingsEntries().filter(e => (e.note || "").trim() === goal)).t;
+      if(toUSDv(amount, qa.cur) > have + 0.004 && !confirm("ដកលើស ប្រាក់សន្សំដែលមាន (" + fmtUSD(have) + ")។ បន្តទៀត?")) return;
+    }
+    entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date, type: qa.type, category: SAVE_CAT, note: goal, amount, currency: qa.cur });
+    if(qa.recur && qa.type === "expense"){
+      recurring.push({ id: "r" + Date.now().toString(36), type: "expense", cat: SAVE_CAT, note: goal, amount, currency: qa.cur,
+                       day: parseInt(date.slice(8,10), 10), last: date.slice(0,7), start: date.slice(0,7), done: [date.slice(0,7)] });
+      saveRecurring();
+    }
+    selMonth = date.slice(0,7);
+    saveEntries();
+    render();
+    const bal = saveBal(savingsEntries().filter(e => (e.note || "").trim() === goal)).t;
+    toast((qa.type === "expense" ? "🐷 បានដាក់សន្សំ " : "📤 បានដក ") + fmtAmt(amount, qa.cur) + " · " + (goal || "សន្សំ") + " មាន " + fmtUSD(bal));
+    qa.expr = ""; qa.recur = false; qa.cur = "USD"; qa.curManual = false;
+    renderQuick();
+    return;
+  }
   if(!qa.cat){ toast("សូមជ្រើសប្រភេទ"); return; }
   const typed = $("qNote").value.trim();
   const note = [...qa.chips, typed].filter(Boolean).join(", ");
@@ -3198,6 +3275,7 @@ function renderSavings(){
       </div>`;
     card.querySelector(".g-nm").textContent = g.n || "មិនបានកំណត់គោលដៅ";
     card.querySelector(".g-add").addEventListener("click", ()=> openForm("expense", SAVE_CAT, null, g.n || null));
+    card.addEventListener("click", ev => { if(!ev.target.closest("button")) openQuickSave("expense", g.n || ""); });
     card.querySelector(".g-out").addEventListener("click", ()=> openForm("income", SAVE_CAT, null, g.n || null));
     if(g.n){
       card.querySelector('[data-act="target"]').addEventListener("click", ()=>{
@@ -3236,6 +3314,8 @@ function addGoal(){
   toast(isNew ? "បានបង្កើតគោលដៅ «" + n + "»" : "គោលដៅនេះមានរួចហើយ");
 }
 $("gAdd").addEventListener("click", addGoal);
+$("sDep").addEventListener("click", ()=> openQuickSave("expense"));
+$("sWd").addEventListener("click", ()=> openQuickSave("income"));
 $("gTarget").addEventListener("keydown", e => { if(e.key === "Enter") addGoal(); });
 $("sFold").addEventListener("click", ()=>{
   const open = $("sEntries").hidden;
