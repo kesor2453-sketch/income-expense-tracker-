@@ -2092,7 +2092,7 @@ function openForm(type, cat, entry, presetNote, presetKind){
   const returnTo = (entry && currentView === "form" && form && !form.id)
     ? { type: form.type, cat: form.cat, cur: form.cur, debt: form.debt, date: $("fDate").value,
         chips: form.cat === EVENT_CAT ? [...form.chips] : [] } : null;
-  form = { type, cat, id: entry ? entry.id : null, cur: entry ? (entry.currency === "KHR" ? "KHR" : "USD") : lastCur, chips: new Set(presetNote ? [presetNote] : []), items: new Set(), returnTo,
+  form = { type, cat, id: entry ? entry.id : null, cur: entry ? (entry.currency === "KHR" ? "KHR" : "USD") : "USD", curManual: !!entry, chips: new Set(presetNote ? [presetNote] : []), items: new Set(), returnTo,
            debt: entry ? entry.debt : (presetKind || null),
            pay: entry && Number(entry.depTotal) > 0 ? "dep" : "full",
            depOf: entry ? (entry.depOf || null) : null };
@@ -2264,7 +2264,7 @@ function openQuick(type, cat, note, date){
   type = type === "income" ? "income" : "expense";
   const cats = catsFor(type), last = lsGet(LAST_CAT_KEY + type);
   qa = { type, cat: cat && cats.includes(cat) ? cat : (cats.includes(last) ? last : cats[0]),
-         cur: lsGet(LAST_CUR_KEY) === "KHR" ? "KHR" : "USD", expr: "", chips: new Set(note ? [note] : []), recur: false,
+         cur: "USD", curManual: false, expr: "", chips: new Set(note ? [note] : []), recur: false,
          date: date || (selMonth === todayStr().slice(0,7) ? todayStr() : selMonth + "-01") };
   $("qNote").value = "";
   showView("add");
@@ -2324,7 +2324,7 @@ function renderQuick(){
     b.innerHTML = `<span class="fi" style="background:${cs.bg}">${cs.icon}</span><span class="ft"><span></span><small>${fmtAmt(f.amount, f.currency)}</small></span>`;
     b.querySelector(".ft span").textContent = "⚡ " + (f.note || f.cat);
     b.addEventListener("click", ()=>{
-      qa.cat = f.cat; qa.cur = f.currency; qa.expr = String(f.amount);
+      qa.cat = f.cat; qa.cur = f.currency; qa.curManual = true; qa.expr = String(f.amount);
       const notes = notesFor(f.cat), parts = f.note ? f.note.split(/,\s*/) : [];
       qa.chips = new Set(parts.filter(p => notes.includes(p)));
       $("qNote").value = parts.filter(p => !notes.includes(p)).join(", ");
@@ -2348,7 +2348,14 @@ $("qType").addEventListener("click", e=>{
   qa.chips = new Set();
   renderQuick();
 });
-$("qCur").addEventListener("click", ()=>{ qa.cur = qa.cur === "KHR" ? "USD" : "KHR"; renderQuick(); });
+$("qCur").addEventListener("click", ()=>{ qa.cur = qa.cur === "KHR" ? "USD" : "KHR"; qa.curManual = true; renderQuick(); });
+// រូបិយប័ណ្ណស្វ័យប្រវត្តិ៖ មានទសភាគ ឬ តិចជាង ១០០០ → $ ; ១០០០ ឡើង (គ្មានទសភាគ) → ៛ (នៅតែប្តូរដោយដៃបាន)
+function autoCur(text){
+  const t = String(text || "").trim();
+  if(!t) return "USD";
+  const v = /[+\-]/.test(t) ? qaEval(t) : parseFloat(t);
+  return /[.,]/.test(t) || !(v >= 1000) ? "USD" : "KHR";
+}
 $("qDate").addEventListener("change", ()=>{ if($("qDate").value){ qa.date = $("qDate").value; renderQuick(); } });
 $("qRecur").addEventListener("click", ()=>{ qa.recur = !qa.recur; renderQuick(); if(qa.recur) toast("🔁 នឹងបញ្ចូលរៀងរាល់ខែ ថ្ងៃទី " + khNum(+qa.date.slice(8,10))); });
 $("qKeys").addEventListener("click", e=>{
@@ -2369,6 +2376,7 @@ $("qKeys").addEventListener("click", e=>{
     x += k;
   }
   qa.expr = x;
+  if(!qa.curManual) qa.cur = autoCur(x);
   renderQuick();
 });
 $("qNote").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); $("qNote").blur(); } });
@@ -2392,7 +2400,7 @@ function saveQuick(){
   saveEntries();
   render();
   toast((qa.type === "income" ? "✅ បានបញ្ចូលចំណូល " : "✅ បានបញ្ចូលចំណាយ ") + fmtAmt(amount, qa.cur));
-  qa.expr = ""; qa.chips = new Set(); qa.recur = false;
+  qa.expr = ""; qa.chips = new Set(); qa.recur = false; qa.cur = "USD"; qa.curManual = false;
   $("qNote").value = "";
   renderQuick();
 }
@@ -2507,9 +2515,15 @@ $("fSaveMode").addEventListener("click", e=>{
   if(form.step === 1) setStep(2); else { renderForm(); $("fAmount").focus(); }
 });
 
+$("fAmount").addEventListener("input", ()=>{
+  if(!form || form.curManual) return;
+  form.cur = autoCur($("fAmount").value);
+  document.querySelectorAll("#fCur button").forEach(x => x.classList.toggle("on", x.dataset.cur === form.cur));
+});
 $("fCur").addEventListener("click", e=>{
   const b = e.target.closest("button");
   if(!b) return;
+  form.curManual = true;
   form.cur = b.dataset.cur;
   document.querySelectorAll("#fCur button").forEach(x => x.classList.toggle("on", x === b));
   $("fAmount").focus();
@@ -2608,6 +2622,7 @@ function saveForm(){
   $("fAmount").value = "";
   $("fNote").value = "";
   if(isD) form.chips = new Set();       // ជំពាក់៖ ចាប់ផ្តើមឡើងវិញ
+  form.cur = "USD"; form.curManual = false;
   form.step = firstStep(false);
   renderForm();
   window.scrollTo({ top: 0, behavior: "smooth" });
