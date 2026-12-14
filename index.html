@@ -69,36 +69,42 @@
   .more-it .mi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:4px;}
   .more-it b{font-size:15.5px;}
   .more-it small{font-size:12.5px;color:var(--soft);min-height:1.3em;}
-  /* ⊕ បញ្ចូលរហ័ស */
-  .qa-type{margin-bottom:10px;}
+  /* ⊕ បញ្ចូលរហ័ស — ពេញមួយអេក្រង់ គ្មានអូសចុះ */
+  #view-add.active{display:flex;flex-direction:column;gap:8px;
+    height:calc((var(--vh, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--z, 1) - 96px);
+    min-height:430px;}
+  #view-add > *{flex-shrink:0;}
+  html.fit-page, html.fit-page body{overflow:hidden;height:100%;}
+  .qa-type button{padding:7px 12px;}
   .qa-type button.on[data-t="expense"]{color:var(--exp);}
   .qa-type button.on[data-t="income"]{color:var(--inc);}
-  .qa-amt{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:10px 16px;margin-bottom:10px;text-align:right;}
-  .qa-expr{min-height:18px;font-size:14px;color:var(--soft);}
-  .qa-val{display:flex;align-items:center;justify-content:flex-end;gap:10px;}
-  .qa-val #qVal{font-size:40px;font-weight:700;line-height:1.15;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;}
+  .qa-amt{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:8px 10px 8px 8px;}
+  .qa-side{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+  .qa-main{flex:1;min-width:0;text-align:right;}
+  .qa-expr{min-height:16px;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .qa-val{display:flex;align-items:center;justify-content:flex-end;gap:8px;}
+  .qa-val #qVal{font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
   .qa-amt.expense #qVal{color:var(--exp);} .qa-amt.income #qVal{color:var(--inc);}
-  .qa-cur{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-width:44px;height:40px;font-size:20px;font-weight:700;}
-  .qa-row{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none;}
-  .qa-row::-webkit-scrollbar{display:none;}
-  .qa-pill{position:relative;flex-shrink:0;display:flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;font-family:var(--font);white-space:nowrap;}
+  .qa-cur{flex-shrink:0;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-width:42px;height:38px;font-size:19px;font-weight:700;}
+  .qa-pill{position:relative;display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;font-family:var(--font);white-space:nowrap;}
   .qa-pill input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;}
   .qa-pill.on{border-color:var(--green);color:var(--green);background:var(--inc-bg);}
-  #qFav{margin-bottom:8px;}
-  #qFav:empty{display:none;}
-  .qa-cats{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 24px)/4.4);gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
+  .qa-cats{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 28px)/4.4);gap:8px;overflow-x:auto;scrollbar-width:none;}
   .qa-cats::-webkit-scrollbar{display:none;}
-  .qa-cats button{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:8px 2px 6px;font-size:11.5px;color:var(--ink);font-family:var(--font);line-height:1.25;min-width:0;}
-  .qa-cats button .ci{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;}
+  .qa-cats button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:6px 2px 4px;font-size:11px;color:var(--ink);font-family:var(--font);line-height:1.2;min-width:0;}
+  .qa-cats button .ci{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;}
   .qa-cats button .cn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;}
   .qa-cats button.on{border-color:var(--green);background:var(--inc-bg);font-weight:700;}
-  .qa-note{margin-bottom:10px;}
-  .qa-note .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;}
-  .qa-note .chips::-webkit-scrollbar{display:none;}
-  .qa-note .chips .chip{flex-shrink:0;}
-  .qa-note .chips:empty{display:none;}
-  .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-  .kp button{height:54px;border:none;border-radius:16px;background:var(--card);box-shadow:0 1px 0 var(--line);font-size:23px;font-weight:600;color:var(--ink);font-family:var(--font);}
+  .qa-strip{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;padding:1px 0;}
+  .qa-strip::-webkit-scrollbar{display:none;}
+  .qa-strip input{flex-shrink:0;width:150px;font-family:var(--font);font-size:16px;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);outline:none;}
+  .qa-strip input:focus{border-color:var(--green);width:200px;}
+  .qa-favs,.qa-chips{display:contents;}
+  .qa-strip .chip{flex-shrink:0;white-space:nowrap;padding:6px 12px;}
+  .qa-fav{background:var(--inc-bg);border-color:transparent;}
+  .qa-fav b{font-weight:700;} .qa-fav.expense b{color:var(--exp);} .qa-fav.income b{color:var(--inc);}
+  .kp{flex:1 1 auto !important;min-height:176px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:7px;}
+  .kp button{border:none;border-radius:14px;background:var(--card);box-shadow:0 1px 0 var(--line);font-size:23px;font-weight:600;color:var(--ink);font-family:var(--font);min-height:40px;}
   .kp button:active{background:var(--line-soft);}
   .kp button.op{background:var(--line-soft);color:var(--soft);}
   .kp button.ok{background:var(--green);color:#fff;font-size:26px;}
@@ -930,19 +936,20 @@
         <button type="button" data-t="income">＋ ចំណូល</button>
       </div>
       <div class="qa-amt" id="qAmtBox">
-        <div class="qa-expr" id="qExpr"></div>
-        <div class="qa-val"><span id="qVal">0</span><button type="button" class="qa-cur" id="qCur">$</button></div>
+        <div class="qa-side">
+          <label class="qa-pill">📅 <span id="qDateLbl">ថ្ងៃនេះ</span><input type="date" id="qDate" aria-label="ថ្ងៃខែ"></label>
+          <button type="button" class="qa-pill" id="qRecur">🔁 រៀងរាល់ខែ</button>
+        </div>
+        <div class="qa-main">
+          <div class="qa-expr" id="qExpr"></div>
+          <div class="qa-val"><span id="qVal">0</span><button type="button" class="qa-cur" id="qCur">$</button></div>
+        </div>
       </div>
-      <div class="qa-row">
-        <label class="qa-pill">📅 <span id="qDateLbl">ថ្ងៃនេះ</span><input type="date" id="qDate" aria-label="ថ្ងៃខែ"></label>
-        <button type="button" class="qa-pill" id="qRecur">🔁 រៀងរាល់ខែ</button>
-        <button type="button" class="qa-pill" data-go="bank">🏦 ធនាគារ</button>
-      </div>
-      <div class="fav-row" id="qFav"></div>
       <div class="qa-cats" id="qCats"></div>
-      <div class="qa-note field">
-        <div class="chips" id="qChips"></div>
-        <input type="text" id="qNote" placeholder="📝 ចំណាំ (ស្រេចចិត្ត)" enterkeyhint="done">
+      <div class="qa-strip">
+        <input type="text" id="qNote" placeholder="📝 ចំណាំ..." enterkeyhint="done">
+        <span class="qa-favs" id="qFav"></span>
+        <span class="qa-chips" id="qChips"></span>
       </div>
       <div class="kp" id="qKeys">
         <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="del" class="op">⌫</button>
@@ -950,8 +957,6 @@
         <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="-" class="op">－</button>
         <button type="button" data-k=".">.</button><button type="button" data-k="0">0</button><button type="button" data-k="000">000</button><button type="button" data-k="ok" class="ok">✓</button>
       </div>
-      <div class="sec-label" style="margin-top:18px"><span id="qListLbl">បានបញ្ចូលថ្ងៃនេះ</span><span id="qListSum"></span></div>
-      <div id="qEntries"></div>
     </section>
 
     <!-- 📂 ផ្សេងៗ -->
@@ -1914,6 +1919,7 @@ function showView(v, push = true){
   document.body.classList.toggle("has-tabs", showTabs);
   document.querySelectorAll("#tabbar [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB_OF[v]));
   if(v === "add") renderQuick();
+  document.documentElement.classList.toggle("fit-page", v === "add");
   $("subTitle").textContent = v === "form" ? formTitle() : (VIEW_TITLE[v] || "");
 
   if(push){ if(location.hash !== "#" + v) history.pushState({inApp:true}, "", "#" + v); }
@@ -2320,9 +2326,9 @@ function renderQuick(){
   frequentItems(qa.type).forEach(f=>{
     const cs = catStyle(f.cat), b = document.createElement("button");
     b.type = "button";
-    b.className = "fav " + qa.type;
-    b.innerHTML = `<span class="fi" style="background:${cs.bg}">${cs.icon}</span><span class="ft"><span></span><small>${fmtAmt(f.amount, f.currency)}</small></span>`;
-    b.querySelector(".ft span").textContent = "⚡ " + (f.note || f.cat);
+    b.className = "chip qa-fav " + qa.type;
+    b.innerHTML = `⚡ <span></span> <b>${fmtAmt(f.amount, f.currency)}</b>`;
+    b.querySelector("span").textContent = f.note || f.cat;
     b.addEventListener("click", ()=>{
       qa.cat = f.cat; qa.cur = f.currency; qa.curManual = true; qa.expr = String(f.amount);
       const notes = notesFor(f.cat), parts = f.note ? f.note.split(/,\s*/) : [];
@@ -2333,11 +2339,6 @@ function renderQuick(){
     });
     fav.appendChild(b);
   });
-  // បានបញ្ចូលថ្ងៃដែលជ្រើស
-  const list = entries.filter(e => e.date === qa.date && e.type === qa.type && !isSave(e) && !isDebt(e) && !isEvent(e));
-  $("qListLbl").textContent = (qa.date === todayStr() ? "បានបញ្ចូលថ្ងៃនេះ" : "បានបញ្ចូល " + khDate(qa.date));
-  $("qListSum").textContent = list.length ? fmtUSD(sumOf(list).t) : "";
-  renderEntries($("qEntries"), list, "មិនទាន់មានទេ");
 }
 $("qType").addEventListener("click", e=>{
   const b = e.target.closest("button");
@@ -2399,7 +2400,8 @@ function saveQuick(){
   selMonth = date.slice(0,7);
   saveEntries();
   render();
-  toast((qa.type === "income" ? "✅ បានបញ្ចូលចំណូល " : "✅ បានបញ្ចូលចំណាយ ") + fmtAmt(amount, qa.cur));
+  const dayList = entries.filter(e => e.date === date && e.type === qa.type && !isSave(e) && !isDebt(e) && !isEvent(e));
+  toast("✅ " + fmtAmt(amount, qa.cur) + " · " + (date === todayStr() ? "ថ្ងៃនេះ" : khDate(date)) + (qa.type === "income" ? " ចំណូល " : " ចាយ ") + fmtUSD(sumOf(dayList).t));
   qa.expr = ""; qa.chips = new Set(); qa.recur = false; qa.cur = "USD"; qa.curManual = false;
   $("qNote").value = "";
   renderQuick();
@@ -4561,7 +4563,11 @@ function render(){
 /* ពង្រីកទំហំទាំងមូល តាមទទឹងអេក្រង់ — អេក្រង់ធំ = អក្សរធំ */
 function fitToScreen(){
   const w = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
-  const z = Math.max(1, Math.min(1.35, w / 340));
+  const h = window.innerHeight;
+  // ទទឹង និងកម្ពស់អេក្រង់ — អេក្រង់ទាប (ឧ. iPhone SE) បង្រួមបន្តិច ដើម្បីឲ្យទំព័របញ្ចូលនៅមួយអេក្រង់
+  const z = Math.max(0.88, Math.min(1.35, w / 340, h / 640));
+  document.documentElement.style.setProperty("--z", z.toFixed(3));
+  document.documentElement.style.setProperty("--vh", h + "px");
   document.querySelector(".wrap").style.zoom = z.toFixed(3);
   document.querySelector(".toast").style.zoom = z.toFixed(3);
   document.querySelector(".tabbar").style.zoom = z.toFixed(3);
