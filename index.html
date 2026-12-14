@@ -316,6 +316,21 @@
   .debt-card .g-add{background:#E6E4F3;color:#3E3A7A;}
   .debt-card .g-acts{grid-template-columns:1fr 1fr;}
   .tile.wide .wt{font-size:15px;}
+  /* ជំហាន ១ ប្រភេទ → ២ ចំណាំ → ៣ ចំនួនលុយ */
+  #fCard[data-step="1"] .wz2, #fCard[data-step="1"] .wz3,
+  #fCard[data-step="2"] .wz1, #fCard[data-step="2"] .wz3,
+  #fCard[data-step="3"] .wz1, #fCard[data-step="3"] .wz2{display:none !important;}
+  #fCard[data-step="all"] .wz-bar, #fCard[data-step="all"] .wz-sum, #fCard[data-step="all"] .wz-next{display:none;}
+  .wz-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
+  .wz-bar button{display:flex;align-items:center;justify-content:center;gap:6px;border:none;background:var(--line-soft);color:var(--soft);border-radius:12px;padding:8px 4px;font-family:var(--font);font-size:13.5px;font-weight:700;white-space:nowrap;}
+  .wz-bar button b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:12.5px;flex-shrink:0;}
+  .wz-bar button.done{color:var(--green);}
+  .wz-bar button.cur{background:var(--green);color:#fff;}
+  .wz-bar button.cur b{color:var(--green);}
+  .wz-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 12px;font-size:15px;font-weight:700;color:var(--ink);}
+  .wz-sum:empty{display:none;}
+  .wz-sum span{background:var(--line-soft);border-radius:999px;padding:5px 12px;}
+  .wz-next{margin-top:12px;}
   .debt-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
   .debt-seg button{
     border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 6px;
@@ -757,32 +772,42 @@
 
     <!-- FORM -->
     <section class="view" id="view-form">
-      <div class="card">
-        <button type="button" class="bank-link" id="fBankLink" data-go="bank">🏦 យកពីធនាគារ ABA / ACLEDA (សារជូនដំណឹង ឬ Statement) ›</button>
-        <div class="field" style="margin-bottom:12px" id="fFavField" hidden>
+      <div class="card" id="fCard" data-step="1">
+        <div class="wz-bar" id="wzBar">
+          <button type="button" data-s="1"><b>១</b><span id="wzL1">ប្រភេទ</span></button>
+          <button type="button" data-s="2"><b>២</b><span id="wzL2">ចំណាំ</span></button>
+          <button type="button" data-s="3"><b>៣</b><span>ចំនួនលុយ</span></button>
+        </div>
+        <div class="wz-sum" id="wzSum"></div>
+        <button type="button" class="bank-link wz1" id="fBankLink" data-go="bank">🏦 យកពីធនាគារ ABA / ACLEDA (សារជូនដំណឹង ឬ Statement) ›</button>
+        <div class="field wz1" style="margin-bottom:12px" id="fFavField" hidden>
           <label>⚡ កត់ញឹកញាប់ — ចុចដើម្បីបំពេញភ្លាម</label>
           <div class="fav-row" id="fFav"></div>
         </div>
-        <div class="field" style="margin-bottom:12px" id="fCatField">
+        <div class="field wz1" style="margin-bottom:12px" id="fCatField">
           <label>ប្រភេទ</label>
           <div class="cat-pick" id="fCatPick"></div>
         </div>
-        <div class="debt-seg" id="fDebtMode" hidden>
+        <div class="debt-seg wz1" id="fDebtMode" hidden>
           <button type="button" data-k="borrow">🤝 ខ្ចីគេ</button>
           <button type="button" data-k="repay">💸 សងគេ</button>
           <button type="button" data-k="lend">📤 ឲ្យគេខ្ចី</button>
           <button type="button" data-k="collect">📥 គេសងមកវិញ</button>
         </div>
-        <div class="seg evt-seg" id="fEventMode" style="margin-bottom:14px" hidden>
+        <div class="seg evt-seg wz1" id="fEventMode" style="margin-bottom:14px" hidden>
           <button type="button" data-t="expense">💸 ចាយ</button>
           <button type="button" data-t="income">💰 លុយចូល</button>
         </div>
-        <div class="seg save-seg" id="fSaveMode" style="margin-bottom:14px" hidden>
+        <div class="seg save-seg wz1" id="fSaveMode" style="margin-bottom:14px" hidden>
           <button type="button" data-t="expense">🐷 ដាក់សន្សំ</button>
           <button type="button" data-t="income">📤 ដកចេញ</button>
         </div>
 
-        <div id="fDepBox" hidden>
+        <div class="field wz3">
+          <label for="fDate">📅 កាលបរិច្ឆេទ</label>
+          <input type="date" id="fDate">
+        </div>
+        <div id="fDepBox" class="wz3" hidden>
           <div class="seg dep-seg" id="fPayMode" style="margin-bottom:10px">
             <button type="button" data-p="full">💵 បង់ពេញ</button>
             <button type="button" data-p="dep">🔖 កក់ប្រាក់</button>
@@ -794,7 +819,7 @@
           <div class="dep-info" id="fDepInfo" hidden></div>
           <label class="mini-label" id="fAmtLbl" style="margin-top:2px">ចំនួនបង់ពេលនេះ</label>
         </div>
-        <div class="amount-box">
+        <div class="amount-box wz3">
           <input type="number" id="fAmount" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-label="ចំនួនទឹកប្រាក់">
           <div class="seg cur-seg" id="fCur">
             <button type="button" data-cur="USD">$</button>
@@ -802,23 +827,20 @@
           </div>
         </div>
 
-        <div class="field">
+        <div class="field wz2">
           <label id="fNoteLbl">ចំណាំ (ស្រេចចិត្ត)</label>
           <div class="chips" id="fChips"></div>
-          <input type="text" id="fNote" placeholder="សរសេរបន្ថែម...">
+          <input type="text" id="fNote" placeholder="សរសេរបន្ថែម..." enterkeyhint="next">
+          <button type="button" class="btn wz-next" id="wzNext">បន្ទាប់ ›</button>
         </div>
 
-        <div class="field">
-          <label for="fDate">កាលបរិច្ឆេទ</label>
-          <input type="date" id="fDate">
-        </div>
-        <div class="field" id="fDueField" hidden>
+        <div class="field wz3" id="fDueField" hidden>
           <label for="fDue">⏰ ថ្ងៃកំណត់សង (ស្រេចចិត្ត — នឹងរំលឹកនៅទំព័រដើម)</label>
           <input type="date" id="fDue">
         </div>
-        <label class="chk" id="fRecurWrap" hidden><input type="checkbox" id="fRecur"> <span id="fRecurLbl">🔁 បញ្ចូលរៀងរាល់ខែ</span></label>
+        <label class="chk wz3" id="fRecurWrap" hidden><input type="checkbox" id="fRecur"> <span id="fRecurLbl">🔁 បញ្ចូលរៀងរាល់ខែ</span></label>
 
-        <button type="button" class="btn" id="fSave">រក្សាទុក</button>
+        <button type="button" class="btn wz3" id="fSave">រក្សាទុក</button>
       </div>
 
       <div class="sec-label"><span id="fListLbl">ប្រតិបត្តិការ</span><span id="fListSum"></span></div>
@@ -1895,6 +1917,7 @@ function openForm(type, cat, entry, presetNote, presetKind){
            debt: entry ? entry.debt : (presetKind || null),
            pay: entry && Number(entry.depTotal) > 0 ? "dep" : "full",
            depOf: entry ? (entry.depOf || null) : null };
+  form.step = firstStep(!!presetNote && cat !== EVENT_CAT);
   $("fTotal").value = entry && Number(entry.depTotal) > 0 ? entry.depTotal : "";
   $("fDue").value = entry && entry.due ? entry.due : "";
   $("fRecur").checked = false;
@@ -1905,8 +1928,62 @@ function openForm(type, cat, entry, presetNote, presetKind){
   $("fDate").value = entry ? entry.date : (selMonth === thisMonth ? todayStr() : selMonth + "-01");
   renderForm();
   showView("form");
-  if(!entry) setTimeout(()=> $("fAmount").focus(), 80);
+  if(!entry && form.step === 3) setTimeout(()=> $("fAmount").focus(), 80);
 }
+// ជំហានដំបូង៖ កែ → បង្ហាញទាំងអស់ ; ស្គាល់ឈ្មោះ/បង់នៅសល់ → ៣ ; សន្សំ/ជំពាក់/កម្មវិធី → ២ ; ចំណូល/ចំណាយ → ១
+function firstStep(known){
+  if(form.id) return "all";
+  if(known || form.depOf) return 3;
+  // សន្សំ / ជំពាក់ / កម្មវិធី៖ ប៊ូតុងដែលចុចបានជ្រើសប្រភេទរួចហើយ → ចាប់ពី ២
+  if(form.cat === EVENT_CAT || form.cat === DEBT_CAT || form.cat === SAVE_CAT) return 2;
+  return 1;
+}
+function setStep(n){
+  form.step = n;
+  renderForm();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if(n === 3) setTimeout(()=> $("fAmount").focus(), 120);
+}
+function renderWizard(){
+  const sv = form.cat === SAVE_CAT, db = form.cat === DEBT_CAT, ev = form.cat === EVENT_CAT;
+  $("fCard").dataset.step = form.step;
+  $("wzL1").textContent = sv ? "ដាក់/ដក" : db ? "ប្រភេទ" : ev ? "ចាយ/ចូល" : "ប្រភេទ";
+  $("wzL2").textContent = db ? "ឈ្មោះ" : sv ? "គោលដៅ" : ev ? "លម្អិត" : "ចំណាំ";
+  const evNoMode = ev && !eventHasIncome([...form.chips][0] || "");
+  $("wzBar").querySelector('[data-s="1"]').hidden = evNoMode;
+  $("wzBar").style.gridTemplateColumns = evNoMode ? "1fr 1fr" : "";
+  $("wzBar").querySelectorAll("button").forEach(b=>{
+    const n = +b.dataset.s;
+    b.classList.toggle("cur", n === form.step);
+    b.classList.toggle("done", form.step !== "all" && n < form.step);
+  });
+  // សង្ខេបអ្វីដែលបានជ្រើស
+  const box = $("wzSum");
+  box.innerHTML = "";
+  if(form.step === 1 || form.step === "all") return;
+  const parts = [];
+  if(db) parts.push(DEBT_KIND[form.debt] ? DEBT_KIND[form.debt].icon + " " + formTitle() : "");
+  else if(sv) parts.push(form.type === "expense" ? "🐷 ដាក់សន្សំ" : "📤 ដកចេញ");
+  else if(ev) parts.push("🎊 " + ([...form.chips][0] || "កម្មវិធី") + (eventHasIncome([...form.chips][0] || "") ? (form.type === "expense" ? " · ចាយ" : " · លុយចូល") : ""));
+  else parts.push(catStyle(form.cat).icon + " " + form.cat);
+  if(form.step === 3){
+    const typed = $("fNote").value.trim();
+    const n = ev ? [...form.items, typed].filter(Boolean).join(", ") : db ? (typed || [...form.chips][0] || "") : [...form.chips, typed].filter(Boolean).join(", ");
+    if(n) parts.push((db ? "👤 " : "📝 ") + n);
+  }
+  parts.filter(Boolean).forEach(t => { const sp = document.createElement("span"); sp.textContent = t; box.appendChild(sp); });
+}
+$("wzBar").addEventListener("click", e=>{
+  const b = e.target.closest("button");
+  if(!b || !form || form.step === "all") return;
+  setStep(+b.dataset.s);
+});
+function wzToAmount(){
+  if(form.cat === DEBT_CAT && !$("fNote").value.trim() && !form.chips.size){ $("fNote").focus(); toast("សូមបញ្ចូលឈ្មោះអ្នក"); return; }
+  setStep(3);
+}
+$("wzNext").addEventListener("click", wzToAmount);
+$("fNote").addEventListener("keydown", e=>{ if(e.key === "Enter" && form && form.step === 2){ e.preventDefault(); wzToAmount(); } });
 
 function formTitle(){
   if(form.id) return "កែប្រែ";
@@ -1953,6 +2030,7 @@ function renderForm(){
   $("fNote").placeholder = db ? "ឈ្មោះថ្មី..." : ev ? (form.type === "expense" ? "វាយផ្សេងទៀត..." : "ឧ. ចំណងដៃពី...") : "សរសេរបន្ថែម...";
   document.querySelectorAll("#fSaveMode button").forEach(b => b.classList.toggle("on", b.dataset.t === form.type));
   if(currentView === "form") $("subTitle").textContent = formTitle();
+  renderWizard();
 
   // ម៉ឺនុយប្រភេទ (នៅខាងលើ)
   const pick = $("fCatPick");
@@ -1964,7 +2042,7 @@ function renderForm(){
     b.type = "button";
     b.className = c === form.cat ? "on" : "";
     b.innerHTML = `<span>${catStyle(c).icon}</span><span>${esc(c)}</span>`;
-    b.addEventListener("click", ()=>{ form.cat = c; form.chips.clear(); renderForm(); });
+    b.addEventListener("click", ()=>{ form.cat = c; form.chips.clear(); if(form.step === 1) setStep(2); else renderForm(); });
     pick.appendChild(b);
   });
 
@@ -1985,6 +2063,7 @@ function renderForm(){
         form.chips.clear();
         if(!was){ form.chips.add(n); $("fNote").value = ""; }
         wrap.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", form.chips.has(c.textContent)));
+        if(!was && form.step === 2) setStep(3);
         return;
       }
       if(ev){   // កម្មវិធី៖ ព័ត៌មានលម្អិតរហ័ស (ជ្រើសបានច្រើន)
@@ -1994,6 +2073,7 @@ function renderForm(){
       }
       if(form.chips.has(n)) form.chips.delete(n); else form.chips.add(n);
       chip.classList.toggle("on");
+      if(form.chips.has(n) && form.step === 2) setStep(3);
     });
     wrap.appendChild(chip);
   });
@@ -2034,9 +2114,10 @@ function renderFav(){
       parts.forEach(p => notes.includes(p) ? form.chips.add(p) : typed.push(p));
       $("fNote").value = typed.join(", ");
       $("fAmount").value = f.amount;
+      form.step = 3;
       renderForm();
       row.querySelectorAll(".fav").forEach(x => x.classList.toggle("on", x.querySelector(".ft span").textContent === (f.note || f.cat) && x.querySelector("small").textContent === fmtAmt(f.amount, f.currency)));
-      $("fSave").scrollIntoView({ block: "center", behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
       toast("⚡ " + (f.note || f.cat) + " " + fmtAmt(f.amount, f.currency) + " — ចុច រក្សាទុក");
     });
     row.appendChild(b);
@@ -2081,8 +2162,7 @@ $("fDebtMode").addEventListener("click", e=>{
     const keep = [...form.chips][0];
     form.chips = new Set(keep && debtPeople(DEBT_KIND[form.debt].dir).includes(keep) ? [keep] : []);
   }
-  renderForm();
-  $("fAmount").focus();
+  if(form.step === 1) setStep(form.chips.size ? 3 : 2); else { renderForm(); $("fAmount").focus(); }
 });
 
 $("fPayMode").addEventListener("click", e=>{
@@ -2098,16 +2178,14 @@ $("fEventMode").addEventListener("click", e=>{
   if(!b) return;
   form.type = b.dataset.t;
   form.items = new Set();
-  renderForm();
-  $("fAmount").focus();
+  if(form.step === 1) setStep(2); else { renderForm(); $("fAmount").focus(); }
 });
 
 $("fSaveMode").addEventListener("click", e=>{
   const b = e.target.closest("button");
   if(!b) return;
   form.type = b.dataset.t;
-  renderForm();
-  $("fAmount").focus();
+  if(form.step === 1) setStep(2); else { renderForm(); $("fAmount").focus(); }
 });
 
 $("fCur").addEventListener("click", e=>{
@@ -2130,7 +2208,7 @@ function saveForm(){
 
   if(isD){
     if(!DEBT_KIND[form.debt]){ toast("សូមជ្រើស ខ្ចី ឬសង"); return; }
-    if(!note){ $("fNote").focus(); toast("សូមបញ្ចូលឈ្មោះអ្នក"); return; }
+    if(!note){ if(form.step !== "all") setStep(2); $("fNote").focus(); toast("សូមបញ្ចូលឈ្មោះអ្នក"); return; }
     const k = DEBT_KIND[form.debt];
     if(k.sign < 0){   // សង → មិនគួរលើសបំណុល
       const have = debtBal(debtEntries().filter(e => e.id !== form.id && (e.note || "").trim() === note), k.dir).t;
@@ -2191,6 +2269,7 @@ function saveForm(){
     const back = form.returnTo;
     if(!back){ goBack(); return; }
     form = { type: back.type, cat: back.cat, id: null, cur: back.cur, debt: back.debt, chips: new Set(back.chips || []), items: new Set(), pay: "full", depOf: null };
+    form.step = firstStep(false);
     $("fTotal").value = "";
     $("fAmount").value = ""; $("fNote").value = ""; $("fDate").value = back.date || todayStr();
     renderForm();
@@ -2209,8 +2288,10 @@ function saveForm(){
   $("fRecur").checked = false;
   $("fAmount").value = "";
   $("fNote").value = "";
+  if(isD) form.chips = new Set();       // ជំពាក់៖ ចាប់ផ្តើមឡើងវិញ
+  form.step = firstStep(false);
   renderForm();
-  setTimeout(()=> $("fAmount").focus(), 60);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("fSave").addEventListener("click", saveForm);
 $("fDate").addEventListener("change", ()=>{ if(form) renderForm(); });
