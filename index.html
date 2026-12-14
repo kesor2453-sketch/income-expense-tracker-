@@ -8,7 +8,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<meta name="theme-color" content="#F1F3F2">
+<meta name="theme-color" content="#F1F3F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111816" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ចំណូល-ចំណាយ">
@@ -48,6 +50,70 @@
     padding:max(14px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
   }
   [hidden]{display:none !important;}
+
+  /* ---------- 🧭 របារខាងក្រោម ---------- */
+  body.has-tabs .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;
+    background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
+  .tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;color:var(--faint);font-size:11.5px;font-weight:600;}
+  .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .tabbar button.on{color:var(--green);}
+  .tabbar .tab-add{justify-self:center;width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;margin-top:-26px;
+    box-shadow:0 6px 16px rgba(59,107,93,.35);justify-content:center;padding:0;}
+  .tabbar .tab-add svg{width:28px;height:28px;stroke-width:2.6;}
+  .sum-tabs{margin-bottom:12px;}
+  .sec-label .text-btn{font-size:13.5px;}
+  /* ផ្សេងៗ */
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .more-it{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;color:var(--ink);font-family:var(--font);}
+  .more-it .mi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:4px;}
+  .more-it b{font-size:15.5px;}
+  .more-it small{font-size:12.5px;color:var(--soft);min-height:1.3em;}
+  /* ⊕ បញ្ចូលរហ័ស */
+  .qa-type{margin-bottom:10px;}
+  .qa-type button.on[data-t="expense"]{color:var(--exp);}
+  .qa-type button.on[data-t="income"]{color:var(--inc);}
+  .qa-amt{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:10px 16px;margin-bottom:10px;text-align:right;}
+  .qa-expr{min-height:18px;font-size:14px;color:var(--soft);}
+  .qa-val{display:flex;align-items:center;justify-content:flex-end;gap:10px;}
+  .qa-val #qVal{font-size:40px;font-weight:700;line-height:1.15;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;}
+  .qa-amt.expense #qVal{color:var(--exp);} .qa-amt.income #qVal{color:var(--inc);}
+  .qa-cur{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-width:44px;height:40px;font-size:20px;font-weight:700;}
+  .qa-row{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none;}
+  .qa-row::-webkit-scrollbar{display:none;}
+  .qa-pill{position:relative;flex-shrink:0;display:flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;font-family:var(--font);white-space:nowrap;}
+  .qa-pill input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;}
+  .qa-pill.on{border-color:var(--green);color:var(--green);background:var(--inc-bg);}
+  #qFav{margin-bottom:8px;}
+  #qFav:empty{display:none;}
+  .qa-cats{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 24px)/4.4);gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
+  .qa-cats::-webkit-scrollbar{display:none;}
+  .qa-cats button{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:8px 2px 6px;font-size:11.5px;color:var(--ink);font-family:var(--font);line-height:1.25;min-width:0;}
+  .qa-cats button .ci{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;}
+  .qa-cats button .cn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;}
+  .qa-cats button.on{border-color:var(--green);background:var(--inc-bg);font-weight:700;}
+  .qa-note{margin-bottom:10px;}
+  .qa-note .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;}
+  .qa-note .chips::-webkit-scrollbar{display:none;}
+  .qa-note .chips .chip{flex-shrink:0;}
+  .qa-note .chips:empty{display:none;}
+  .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .kp button{height:54px;border:none;border-radius:16px;background:var(--card);box-shadow:0 1px 0 var(--line);font-size:23px;font-weight:600;color:var(--ink);font-family:var(--font);}
+  .kp button:active{background:var(--line-soft);}
+  .kp button.op{background:var(--line-soft);color:var(--soft);}
+  .kp button.ok{background:var(--green);color:#fff;font-size:26px;}
+
+  /* 📊 ធៀបខែ */
+  .cmp-head{font-size:14px;color:var(--soft);margin:-4px 0 10px;line-height:1.6;}
+  .cmp-head b{color:var(--ink);}
+  .cmp-head .pos{color:var(--inc);font-weight:700;} .cmp-head .neg{color:var(--exp);font-weight:700;}
+  .cmp-row{margin-bottom:10px;}
+  .cmp-l{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px;}
+  .cmp-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cmp-bar{height:8px;border-radius:5px;background:var(--line-soft);margin-bottom:3px;overflow:hidden;}
+  .cmp-bar span{display:block;height:100%;border-radius:5px;}
+  .cmp-bar.now span,.chart-leg i.cmp-now{background:var(--green);}
+  .cmp-bar.prev span,.chart-leg i.cmp-prev{background:var(--faint);}
 
   /* ---------- Title & sub bar ---------- */
   .app-title{
@@ -380,7 +446,7 @@
   }
   .entry{
     display:flex;align-items:center;gap:12px;
-    background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+    background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding-right:14px !important;
     padding:10px 6px 10px 12px;margin-bottom:8px;
   }
   .entry .bub{width:40px;height:40px;font-size:20px;border-radius:13px;}
@@ -391,7 +457,13 @@
   .entry .a small{display:block;font-weight:400;font-size:11.5px;color:var(--soft);}
   .entry .a.income{color:var(--inc);}
   .entry .a.expense{color:var(--exp);}
-  .acts{display:flex;flex-direction:column;}
+  .acts{display:none;}
+  .swipe{position:relative;margin-bottom:8px;border-radius:18px;overflow:hidden;}
+  .swipe .entry{margin-bottom:0;position:relative;z-index:1;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;}
+  .swipe .sw-del{position:absolute;right:0;top:0;bottom:0;width:88px;border:none;background:var(--exp);color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+  .swipe .sw-del span{font-size:12.5px;font-weight:700;}
+  .swipe:not(.open):not(.drag) .sw-del{visibility:hidden;}
+  .day .neg{color:var(--exp);} .day .pos{color:var(--inc);}
   .acts button{border:none;background:none;color:var(--faint);font-size:16px;padding:4px 7px;line-height:1.1;}
   .acts button:active{color:var(--ink);}
 
@@ -592,6 +664,7 @@
     transition:opacity .22s, translate .22s;white-space:nowrap;
   }
   .toast.show{opacity:1;translate:-50% 0;}
+  body.has-tabs .toast{bottom:calc(92px + env(safe-area-inset-bottom));}
 
   /* views */
   .view{display:none;}
@@ -610,6 +683,40 @@
   .auth-hint b{color:var(--ink);}
   .sync{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--inc);margin-right:6px;}
   .sync.off{background:var(--exp);}
+
+  /* ================= 🌙 Dark mode (តាមការកំណត់ iPhone) ================= */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111816; --card:#1B2321; --line:#2C3633; --line-soft:#232C2A;
+      --ink:#E7ECEA; --soft:#9AA6A2; --faint:#66726E;
+      --green:#4E8A77; --title:#7FB8A4;
+      --inc:#6CC08A; --inc-bg:rgba(108,192,138,.14);
+      --exp:#EE8676; --exp-bg:rgba(238,134,118,.14);
+      color-scheme:dark;
+    }
+    .hero{background:#24493F;}
+    .seg{background:#232C2A;}
+    .seg button.on{background:#33403C;box-shadow:none;}
+    .tabbar{background:rgba(27,35,33,.96);}
+    .tabbar .tab-add{box-shadow:0 6px 16px rgba(0,0,0,.45);}
+    .kp button{box-shadow:none;}
+    .kp button.op{background:#2A3431;}
+    .toast{background:#E7ECEA;color:#111816;}
+    /* ផ្ទៃពណ៌ស្រាល → ពណ៌ថ្លាៗ */
+    .alert.warn,.miss-link,.off-bar,.dep-info,.dep-badge.dep,.dep-row button,.g-add,.ic.sav{background:rgba(201,151,59,.14) !important;color:#E3B868 !important;border-color:rgba(201,151,59,.35) !important;}
+    .alert.bad,.dbox.owe.on,.miss-row .me{background:rgba(238,134,118,.12) !important;border-color:rgba(238,134,118,.4) !important;}
+    .fav.on,.bk-c.on,.rec-item .rm,.miss-row .mi,.cat-pick button.on,.emoji-row button.on,.dbox.lent.on,.goal.done,.bk-prog,.qa-cats button.on,.qa-pill.on{background:rgba(108,192,138,.13) !important;}
+    .bank-link,.bar-group.open{background:#1F2826 !important;}
+    .ac-item:active,.cat-row:active,.bar-row:active,.note-row:active,.note-entry:active,.user-chip:active,.fold-btn:active,.yr-row:active{background:#26302D !important;}
+    .d-actions button.owe,.d-actions button.lent,.debt-card .g-add{background:#232C2A !important;color:var(--ink) !important;}
+    .ic.mon,.ic.yr,.ic.set,.ic.all,.ic.debt,.ic.evt{filter:brightness(.55) saturate(1.2);}
+    .bub,.ci,.fi,.mi,.bk-c span{filter:brightness(.78);}
+    input,textarea,select{background:var(--card) !important;color:var(--ink) !important;border-color:var(--line) !important;}
+    input::placeholder,textarea::placeholder{color:var(--faint);}
+    .chip{background:var(--card);color:var(--ink);border-color:var(--line);}
+    .chip.on{background:var(--green);color:#fff;border-color:var(--green);}
+    .login .card{background:var(--card);}
+  }
 </style>
 </head>
 <body>
@@ -730,44 +837,8 @@
       <div id="alerts"></div>
       <div class="card" id="recurPick" hidden></div>
 
-      <div class="tiles">
-        <button type="button" class="tile" data-add="income">
-          <span class="ic inc"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
-          ចំណូល<span class="v" id="tInc">$0</span>
-        </button>
-        <button type="button" class="tile" data-add="expense">
-          <span class="ic exp"><svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span>
-          ចំណាយ<span class="v" id="tExp">$0</span>
-        </button>
-        <button type="button" class="tile" data-go="month">
-          <span class="ic mon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-          សង្ខេបខែ<span class="v" id="tNet">$0</span>
-        </button>
-        <button type="button" class="tile" data-go="year">
-          <span class="ic yr"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg></span>
-          សង្ខេបឆ្នាំ<span class="v" id="tYear"></span>
-        </button>
-        <button type="button" class="tile" data-go="all">
-          <span class="ic all"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg></span>
-          សង្ខេបទាំងអស់<span class="v" id="tAll">$0</span>
-        </button>
-        <button type="button" class="tile" data-go="savings">
-          <span class="ic sav"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></span>
-          សន្សំប្រាក់<span class="v" id="tSave">$0</span>
-        </button>
-        <button type="button" class="tile" data-go="event">
-          <span class="ic evt"><svg viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.8"/><path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01"/><path d="m22 2-2.2.7a2.9 2.9 0 0 0-1.9 3.3c.2.9-.4 1.8-1.3 1.9L15 8"/><path d="M8.6 15.4 4.4 19.6"/><path d="M8.6 15.4a2 2 0 1 0 2.8-2.8l-4-4a2 2 0 1 0-2.8 2.8z"/></svg></span>
-          កម្មវិធី<span class="v" id="tEvt"></span>
-        </button>
-        <button type="button" class="tile" data-go="debt">
-          <span class="ic debt"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg></span>
-          ជំពាក់/សង<span class="v" id="tDebt"></span>
-        </button>
-        <button type="button" class="tile" data-go="settings">
-          <span class="ic set"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          ការកំណត់<span class="v" id="tSet"></span>
-        </button>
-      </div>
+      <div class="sec-label"><span>ប្រតិបត្តិការថ្មីៗ</span><button type="button" class="text-btn" data-go="month">មើលទាំងអស់ ›</button></div>
+      <div id="homeEntries"></div>
     </section>
 
     <!-- FORM -->
@@ -852,8 +923,52 @@
       <div id="fEntries"></div>
     </section>
 
+    <!-- ⊕ បញ្ចូលរហ័ស (ម៉ាស៊ីនគិតលេខ) -->
+    <section class="view" id="view-add">
+      <div class="seg qa-type" id="qType">
+        <button type="button" data-t="expense" class="on">－ ចំណាយ</button>
+        <button type="button" data-t="income">＋ ចំណូល</button>
+      </div>
+      <div class="qa-amt" id="qAmtBox">
+        <div class="qa-expr" id="qExpr"></div>
+        <div class="qa-val"><span id="qVal">0</span><button type="button" class="qa-cur" id="qCur">$</button></div>
+      </div>
+      <div class="qa-row">
+        <label class="qa-pill">📅 <span id="qDateLbl">ថ្ងៃនេះ</span><input type="date" id="qDate" aria-label="ថ្ងៃខែ"></label>
+        <button type="button" class="qa-pill" id="qRecur">🔁 រៀងរាល់ខែ</button>
+        <button type="button" class="qa-pill" data-go="bank">🏦 ធនាគារ</button>
+      </div>
+      <div class="fav-row" id="qFav"></div>
+      <div class="qa-cats" id="qCats"></div>
+      <div class="qa-note field">
+        <div class="chips" id="qChips"></div>
+        <input type="text" id="qNote" placeholder="📝 ចំណាំ (ស្រេចចិត្ត)" enterkeyhint="done">
+      </div>
+      <div class="kp" id="qKeys">
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="del" class="op">⌫</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="+" class="op">＋</button>
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="-" class="op">－</button>
+        <button type="button" data-k=".">.</button><button type="button" data-k="0">0</button><button type="button" data-k="000">000</button><button type="button" data-k="ok" class="ok">✓</button>
+      </div>
+      <div class="sec-label" style="margin-top:18px"><span id="qListLbl">បានបញ្ចូលថ្ងៃនេះ</span><span id="qListSum"></span></div>
+      <div id="qEntries"></div>
+    </section>
+
+    <!-- 📂 ផ្សេងៗ -->
+    <section class="view" id="view-more">
+      <div class="more-grid">
+        <button type="button" class="more-it" data-go="savings"><span class="mi" style="background:#FBF3E2">🐷</span><b>សន្សំប្រាក់</b><small id="tSave"></small></button>
+        <button type="button" class="more-it" data-go="debt"><span class="mi" style="background:#E2E9F3">🤝</span><b>ជំពាក់ / សង</b><small id="tDebt"></small></button>
+        <button type="button" class="more-it" data-go="event"><span class="mi" style="background:#F3E3EE">🎊</span><b>កម្មវិធី</b><small id="tEvt"></small></button>
+        <button type="button" class="more-it" data-go="bank"><span class="mi" style="background:#E6F4EA">🏦</span><b>យកពីធនាគារ</b><small>រូបថត / Statement</small></button>
+        <button type="button" class="more-it" data-go="search"><span class="mi" style="background:#EDF0EE">🔍</span><b>ស្វែងរក</b><small>គ្រប់ប្រតិបត្តិការ</small></button>
+        <button type="button" class="more-it" data-go="missing"><span class="mi" style="background:#FFF4D6">📅</span><b>ថ្ងៃភ្លេចបញ្ចូល</b><small>បំពេញតាមថ្ងៃ</small></button>
+      </div>
+    </section>
+
     <!-- MONTH SUMMARY -->
     <section class="view" id="view-month">
+      <div class="seg sum-tabs"><button type="button" data-go="month" class="on">ខែ</button><button type="button" data-go="year">ឆ្នាំ</button><button type="button" data-go="all">ទាំងអស់</button></div>
       <div class="hero">
         <div class="mnav">
           <button type="button" id="mPrev" aria-label="ខែមុន">‹</button>
@@ -889,6 +1004,12 @@
         <div id="mDonut"></div>
         <div id="mBars"></div>
       </div>
+      <div class="card" id="mCmpCard" hidden>
+        <div class="card-h"><span id="mCmpTitle">📊 ធៀបនឹងខែមុន</span></div>
+        <div id="mCmpHead" class="cmp-head"></div>
+        <div id="mCmp"></div>
+        <div class="chart-leg"><span><i class="cmp-now"></i>ខែនេះ</span><span><i class="cmp-prev"></i>ខែមុន</span></div>
+      </div>
 
       <div class="sec-label"><span>ប្រតិបត្តិការទាំងអស់</span></div>
       <div class="field"><input type="search" id="mSearch" placeholder="ស្វែងរក ប្រភេទ / ចំណាំ..."></div>
@@ -897,6 +1018,7 @@
 
     <!-- YEAR SUMMARY -->
     <section class="view" id="view-year">
+      <div class="seg sum-tabs"><button type="button" data-go="month">ខែ</button><button type="button" data-go="year" class="on">ឆ្នាំ</button><button type="button" data-go="all">ទាំងអស់</button></div>
       <div class="hero">
         <div class="mnav">
           <button type="button" id="yPrev" aria-label="ឆ្នាំមុន">‹</button>
@@ -981,6 +1103,7 @@
 
     <!-- ALL-TIME SUMMARY -->
     <section class="view" id="view-all">
+      <div class="seg sum-tabs"><button type="button" data-go="month">ខែ</button><button type="button" data-go="year">ឆ្នាំ</button><button type="button" data-go="all" class="on">ទាំងអស់</button></div>
       <div class="hero">
         <div class="m" style="text-align:center;font-weight:700;font-size:19px" id="aLabel">ទាំងអស់</div>
         <div class="hboxes three">
@@ -1188,6 +1311,13 @@
   </div>
 </div>
 
+<nav class="tabbar" id="tabbar" hidden>
+  <button type="button" data-tab="home" data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>ដើម</span></button>
+  <button type="button" data-tab="sum" data-go="month"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg><span>សង្ខេប</span></button>
+  <button type="button" class="tab-add" id="tabAdd" aria-label="បញ្ចូលថ្មី"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" data-tab="more" data-go="more"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>ផ្សេងៗ</span></button>
+  <button type="button" data-tab="settings" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>ការកំណត់</span></button>
+</nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1756,18 +1886,20 @@ function showApp(){
   if(!serverHasSettings){ serverHasSettings = true; pushSettings(); }
   $("loginScreen").hidden = true;
   $("appRoot").hidden = false;
+  $("tabbar").hidden = false; document.body.classList.add("has-tabs");
   render();
   const h = location.hash.slice(1);
   showView(h && h !== "form" ? h : "home", false);
 }
 
 /* ================= ប្តូរទំព័រ ================= */
-const VIEW_SECTION = { missing:"missing", bank:"bank", search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
-const VIEW_TITLE = { missing:"ថ្ងៃភ្លេចបញ្ចូល", bank:"យកពីធនាគារ", search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
+const VIEW_SECTION = { add:"add", more:"more", missing:"missing", bank:"bank", search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
+const VIEW_TITLE = { add:"បញ្ចូលថ្មី", more:"ផ្សេងៗ", missing:"ថ្ងៃភ្លេចបញ្ចូល", bank:"យកពីធនាគារ", search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
 
 function showView(v, push = true){
   if(!VIEW_SECTION[v]) v = "home";
   if(v === "form" && !form) v = "home";
+  if(v === "add" && !qa) v = "home";
   currentView = v;
   if(v === "missing") renderMissing();
   if(v === "search"){ setTimeout(()=> $("qInput").focus(), 60); renderSearch(); }
@@ -1775,6 +1907,13 @@ function showView(v, push = true){
 
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + VIEW_SECTION[v]));
   $("subbar").hidden = (v === "home");
+  // 🧭 របារខាងក្រោម៖ លាក់ពេលបញ្ចូល
+  const TAB_OF = { home:"home", month:"sum", year:"sum", all:"sum", more:"more", savings:"more", debt:"more", event:"more", bank:"more", search:"more", missing:"more", settings:"settings" };
+  const showTabs = v !== "add" && v !== "form";
+  $("tabbar").hidden = !showTabs;
+  document.body.classList.toggle("has-tabs", showTabs);
+  document.querySelectorAll("#tabbar [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB_OF[v]));
+  if(v === "add") renderQuick();
   $("subTitle").textContent = v === "form" ? formTitle() : (VIEW_TITLE[v] || "");
 
   if(push){ if(location.hash !== "#" + v) history.pushState({inApp:true}, "", "#" + v); }
@@ -1792,7 +1931,7 @@ window.addEventListener("popstate", ()=>{
 $("backBtn").addEventListener("click", goBack);
 document.addEventListener("click", e=>{
   const add = e.target.closest("[data-add]");
-  if(add){ openForm(add.dataset.add); return; }
+  if(add){ openQuick(add.dataset.add); return; }
   const b = e.target.closest("[data-go]");
   if(b){
     showView(b.dataset.go);
@@ -1826,22 +1965,51 @@ function renderHome(){
   $("hInc").textContent = fmtUSD(inc.t);
   $("hExp").textContent = fmtUSD(exp.t);
 
-  $("tInc").textContent = fmtUSD(inc.t);
-  $("tExp").textContent = fmtUSD(exp.t);
-  $("tNet").textContent = fmtUSD(net.t);
-  $("tYear").textContent = "ឆ្នាំ " + khNum(selMonth.slice(0,4));
   $("tSave").textContent = fmtUSD(saveBal(savingsEntries()).t);
-  $("tAll").textContent = fmtUSD(signedSum(cashEntries()).t);
   const evs = eventNames();
   $("tEvt").textContent = evs.length ? khNum(evs.length) + " កម្មវិធី" : "បង្កើតថ្មី";
   const dl = debtEntries(), owe = debtBal(dl, "owe").t, lent = debtBal(dl, "lent").t;
   $("tDebt").textContent = owe > 0.004 ? "ជំពាក់ " + fmtUSD(owe) : lent > 0.004 ? "គេជំពាក់ " + fmtUSD(lent) : "គ្មានបំណុល";
-  $("tSet").textContent = "$1 = " + KHR_RATE.toLocaleString("en-US") + "៛";
+  // ប្រតិបត្តិការថ្មីៗ (ខែដែលកំពុងមើល) — ១០ ចុងក្រោយ
+  const recent = entries.filter(e => inMonth(e, selMonth)).sort((a,b)=> b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id))).slice(0, 10);
+  renderEntries($("homeEntries"), recent, "មិនទាន់មានប្រតិបត្តិការក្នុងខែនេះទេ — ចុច ＋ ខាងក្រោម ដើម្បីបញ្ចូល");
 }
 $("hPrev").addEventListener("click", ()=>{ selMonth = shiftMonth(selMonth, -1); render(); });
 $("hNext").addEventListener("click", ()=>{ selMonth = shiftMonth(selMonth, 1); render(); });
 
 /* ================= បញ្ជីប្រតិបត្តិការ ================= */
+let swOpen = null;
+function attachSwipe(sw, row, onTap){
+  let x0 = 0, y0 = 0, dx = 0, mode = "", base = 0;
+  const W = 88;
+  const set = (x, anim) => { row.style.transition = anim ? "transform .2s" : "none"; row.style.transform = x ? `translateX(${x}px)` : ""; };
+  const close = () => { set(0, true); sw.classList.remove("open"); if(swOpen === close) swOpen = null; };
+  row.addEventListener("pointerdown", ev=>{
+    if(ev.target.closest(".acts")) return;
+    if(swOpen && swOpen !== close) swOpen();
+    x0 = ev.clientX; y0 = ev.clientY; dx = 0; mode = "?"; base = sw.classList.contains("open") ? -W : 0;
+  });
+  row.addEventListener("pointermove", ev=>{
+    if(!mode) return;
+    const mx = ev.clientX - x0, my = ev.clientY - y0;
+    if(mode === "?"){ if(Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)){ mode = "h"; try{ row.setPointerCapture(ev.pointerId); }catch(e){} } else if(Math.abs(my) > 8){ mode = ""; return; } else return; }
+    sw.classList.add("drag");
+    dx = Math.max(-W * 1.3, Math.min(0, base + mx));
+    set(dx);
+  });
+  const end = ()=>{
+    if(mode === "h"){
+      if(dx < -W / 2){ set(-W, true); sw.classList.add("open"); swOpen = close; }
+      else close();
+      setTimeout(()=> sw.classList.remove("drag"), 220);
+    } else if(mode === "?"){
+      if(sw.classList.contains("open")) close(); else onTap();
+    }
+    mode = "";
+  };
+  row.addEventListener("pointerup", end);
+  row.addEventListener("pointercancel", ()=>{ if(mode === "h") end(); mode = ""; });
+}
 function renderEntries(container, list, emptyMsg){
   container.innerHTML = "";
   if(!list.length){ container.innerHTML = `<div class="empty">${esc(emptyMsg)}</div>`; return; }
@@ -1858,7 +2026,9 @@ function renderEntries(container, list, emptyMsg){
       }, 0);
       const h = document.createElement("div");
       h.className = "day";
-      h.innerHTML = `<span>${khDate(e.date)}</span><span>${fmtUSD(dayNet)}</span>`;
+      const wd = new Date(+e.date.slice(0,4), +e.date.slice(5,7) - 1, +e.date.slice(8,10)).getDay();
+      const rel = e.date === todayStr() ? "ថ្ងៃនេះ · " : "";
+      h.innerHTML = `<span>${rel}ថ្ងៃ${KM_WEEKDAYS[wd]} ${khDate(e.date)}</span><span class="${dayNet < 0 ? "neg" : "pos"}">${dayNet < 0 ? "−" : "+"}${fmtUSD(Math.abs(dayNet))}</span>`;
       container.appendChild(h);
     }
     const cs = catStyle(e.category);
@@ -1885,15 +2055,23 @@ function renderEntries(container, list, emptyMsg){
       <span class="a ${cls}">${sign}${fmtAmt(e.amount, e.currency)}${conv}</span>
       <span class="acts"><button type="button" aria-label="កែប្រែ">✎</button><button type="button" aria-label="លុប">✕</button></span>`;
     const [editB, delB] = row.querySelectorAll(".acts button");
-    editB.addEventListener("click", ()=> openForm(e.type, e.category, e));
-    delB.addEventListener("click", ()=>{
+    const doDel = ()=>{
       if(!confirm("លុបប្រតិបត្តិការនេះ?")) return;
       entries = entries.filter(x => x.id !== e.id);
       saveEntries();
       render();
       toast("បានលុប");
-    });
-    container.appendChild(row);
+    };
+    editB.addEventListener("click", ev2 => { ev2.stopPropagation(); openForm(e.type, e.category, e); });
+    delB.addEventListener("click", ev2 => { ev2.stopPropagation(); doDel(); });
+    // ចុច = កែ ; អូសទៅឆ្វេង = បង្ហាញប៊ូតុងលុប
+    const sw = document.createElement("div");
+    sw.className = "swipe";
+    sw.innerHTML = `<button type="button" class="sw-del">🗑️<span>លុប</span></button>`;
+    sw.querySelector(".sw-del").addEventListener("click", doDel);
+    sw.appendChild(row);
+    attachSwipe(sw, row, ()=> openForm(e.type, e.category, e));
+    container.appendChild(sw);
   });
 }
 
@@ -1903,6 +2081,7 @@ function openDebtForm(kind, name){
   openForm(DEBT_KIND[kind].type, DEBT_CAT, null, name || null, kind);
 }
 function openForm(type, cat, entry, presetNote, presetKind){
+  if(!entry && cat !== SAVE_CAT && cat !== DEBT_CAT && cat !== EVENT_CAT) return openQuick(type, cat, presetNote);
   const cats = catsFor(type);
   if(!cat){
     const last = lsGet(LAST_CAT_KEY + type);
@@ -2078,6 +2257,146 @@ function renderForm(){
     wrap.appendChild(chip);
   });
 }
+
+/* ================= ⊕ បញ្ចូលរហ័ស (ម៉ាស៊ីនគិតលេខ) ================= */
+let qa = null;
+function openQuick(type, cat, note, date){
+  type = type === "income" ? "income" : "expense";
+  const cats = catsFor(type), last = lsGet(LAST_CAT_KEY + type);
+  qa = { type, cat: cat && cats.includes(cat) ? cat : (cats.includes(last) ? last : cats[0]),
+         cur: lsGet(LAST_CUR_KEY) === "KHR" ? "KHR" : "USD", expr: "", chips: new Set(note ? [note] : []), recur: false,
+         date: date || (selMonth === todayStr().slice(0,7) ? todayStr() : selMonth + "-01") };
+  $("qNote").value = "";
+  showView("add");
+}
+function qaEval(expr){
+  const parts = String(expr || "").replace(/[+\-]$/, "").split(/([+\-])/);
+  let t = 0, sign = 1;
+  parts.forEach(p => { if(p === "+") sign = 1; else if(p === "-") sign = -1; else if(p) t += sign * (parseFloat(p) || 0); });
+  return Math.round(t * 100) / 100;
+}
+function renderQuick(){
+  if(!qa) return;
+  document.querySelectorAll("#qType button").forEach(b => b.classList.toggle("on", b.dataset.t === qa.type));
+  $("subTitle").textContent = qa.type === "income" ? "បញ្ចូលចំណូល" : "បញ្ចូលចំណាយ";
+  $("qAmtBox").className = "qa-amt " + qa.type;
+  const v = qaEval(qa.expr);
+  $("qVal").textContent = qa.expr ? (qa.cur === "KHR" ? Math.round(v).toLocaleString("en-US") : v.toLocaleString("en-US", { maximumFractionDigits: 2 })) : "0";
+  $("qExpr").textContent = /[+\-]/.test(qa.expr) ? qa.expr.replace(/-/g, " − ").replace(/\+/g, " + ") : "";
+  $("qCur").textContent = qa.cur === "KHR" ? "៛" : "$";
+  // ថ្ងៃខែ
+  $("qDate").value = qa.date;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yStr = y.getFullYear() + "-" + String(y.getMonth()+1).padStart(2,"0") + "-" + String(y.getDate()).padStart(2,"0");
+  $("qDateLbl").textContent = qa.date === todayStr() ? "ថ្ងៃនេះ" : qa.date === yStr ? "ម្សិលមិញ" : khDate(qa.date);
+  $("qRecur").classList.toggle("on", qa.recur);
+  // ប្រភេទ
+  const box = $("qCats");
+  box.innerHTML = "";
+  catsFor(qa.type).forEach(c=>{
+    const cs = catStyle(c), b = document.createElement("button");
+    b.type = "button";
+    b.className = c === qa.cat ? "on" : "";
+    b.innerHTML = `<span class="ci" style="background:${cs.bg}">${cs.icon}</span><span class="cn"></span>`;
+    b.querySelector(".cn").textContent = c;
+    b.addEventListener("click", ()=>{ qa.cat = c; qa.chips = new Set(); renderQuick(); });
+    box.appendChild(b);
+  });
+  requestAnimationFrame(()=>{ const on = box.querySelector(".on"); if(on && (on.offsetLeft < box.scrollLeft || on.offsetLeft + on.offsetWidth > box.scrollLeft + box.clientWidth)) box.scrollLeft = on.offsetLeft - 8; });
+  // ចំណាំរហ័ស
+  const wrap = $("qChips");
+  wrap.innerHTML = "";
+  notesFor(qa.cat).forEach(n=>{
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (qa.chips.has(n) ? " on" : "");
+    c.textContent = n;
+    c.addEventListener("click", ()=>{ qa.chips.has(n) ? qa.chips.delete(n) : qa.chips.add(n); c.classList.toggle("on"); });
+    wrap.appendChild(c);
+  });
+  // ⚡ កត់ញឹកញាប់
+  const fav = $("qFav");
+  fav.innerHTML = "";
+  frequentItems(qa.type).forEach(f=>{
+    const cs = catStyle(f.cat), b = document.createElement("button");
+    b.type = "button";
+    b.className = "fav " + qa.type;
+    b.innerHTML = `<span class="fi" style="background:${cs.bg}">${cs.icon}</span><span class="ft"><span></span><small>${fmtAmt(f.amount, f.currency)}</small></span>`;
+    b.querySelector(".ft span").textContent = "⚡ " + (f.note || f.cat);
+    b.addEventListener("click", ()=>{
+      qa.cat = f.cat; qa.cur = f.currency; qa.expr = String(f.amount);
+      const notes = notesFor(f.cat), parts = f.note ? f.note.split(/,\s*/) : [];
+      qa.chips = new Set(parts.filter(p => notes.includes(p)));
+      $("qNote").value = parts.filter(p => !notes.includes(p)).join(", ");
+      renderQuick();
+      toast("⚡ " + (f.note || f.cat) + " — ចុច ✓ ដើម្បីរក្សាទុក");
+    });
+    fav.appendChild(b);
+  });
+  // បានបញ្ចូលថ្ងៃដែលជ្រើស
+  const list = entries.filter(e => e.date === qa.date && e.type === qa.type && !isSave(e) && !isDebt(e) && !isEvent(e));
+  $("qListLbl").textContent = (qa.date === todayStr() ? "បានបញ្ចូលថ្ងៃនេះ" : "បានបញ្ចូល " + khDate(qa.date));
+  $("qListSum").textContent = list.length ? fmtUSD(sumOf(list).t) : "";
+  renderEntries($("qEntries"), list, "មិនទាន់មានទេ");
+}
+$("qType").addEventListener("click", e=>{
+  const b = e.target.closest("button");
+  if(!b || !qa || qa.type === b.dataset.t) return;
+  qa.type = b.dataset.t;
+  const cats = catsFor(qa.type), last = lsGet(LAST_CAT_KEY + qa.type);
+  qa.cat = cats.includes(last) ? last : cats[0];
+  qa.chips = new Set();
+  renderQuick();
+});
+$("qCur").addEventListener("click", ()=>{ qa.cur = qa.cur === "KHR" ? "USD" : "KHR"; renderQuick(); });
+$("qDate").addEventListener("change", ()=>{ if($("qDate").value){ qa.date = $("qDate").value; renderQuick(); } });
+$("qRecur").addEventListener("click", ()=>{ qa.recur = !qa.recur; renderQuick(); if(qa.recur) toast("🔁 នឹងបញ្ចូលរៀងរាល់ខែ ថ្ងៃទី " + khNum(+qa.date.slice(8,10))); });
+$("qKeys").addEventListener("click", e=>{
+  const b = e.target.closest("button");
+  if(!b || !qa) return;
+  const k = b.dataset.k;
+  let x = qa.expr;
+  const cur = x.split(/[+\-]/).pop();          // លេខកំពុងវាយ
+  if(k === "ok") return saveQuick();
+  if(k === "del") x = x.slice(0, -1);
+  else if(k === "+" || k === "-"){ if(!x) return; x = /[+\-]$/.test(x) ? x.slice(0, -1) + k : x + k; }
+  else if(k === "."){ if(cur.includes(".")) return; x += cur ? "." : "0."; }
+  else if(k === "000"){ if(!cur || cur.includes(".") || /^0+$/.test(cur)) return; x += "000"; }
+  else {
+    if(cur.includes(".") && cur.split(".")[1].length >= 2) return;   // ទសភាគ ២ ខ្ទង់
+    if(cur === "0") x = x.slice(0, -1);
+    if(cur.replace(".", "").length >= 12) return;
+    x += k;
+  }
+  qa.expr = x;
+  renderQuick();
+});
+$("qNote").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); $("qNote").blur(); } });
+function saveQuick(){
+  const amount = qaEval(qa.expr);
+  if(!(amount > 0)){ toast("សូមវាយចំនួនទឹកប្រាក់"); return; }
+  if(!qa.cat){ toast("សូមជ្រើសប្រភេទ"); return; }
+  const typed = $("qNote").value.trim();
+  const note = [...qa.chips, typed].filter(Boolean).join(", ");
+  const date = qa.date || todayStr();
+  if(typed) addNote(qa.cat, typed);
+  entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date, type: qa.type, category: qa.cat, note, amount, currency: qa.cur });
+  if(qa.recur){
+    recurring.push({ id: "r" + Date.now().toString(36), type: qa.type, cat: qa.cat, note, amount, currency: qa.cur,
+                     day: parseInt(date.slice(8,10), 10), last: date.slice(0,7), start: date.slice(0,7), done: [date.slice(0,7)] });
+    saveRecurring();
+  }
+  lsSet(LAST_CUR_KEY, qa.cur);
+  lsSet(LAST_CAT_KEY + qa.type, qa.cat);
+  selMonth = date.slice(0,7);
+  saveEntries();
+  render();
+  toast((qa.type === "income" ? "✅ បានបញ្ចូលចំណូល " : "✅ បានបញ្ចូលចំណាយ ") + fmtAmt(amount, qa.cur));
+  qa.expr = ""; qa.chips = new Set(); qa.recur = false;
+  $("qNote").value = "";
+  renderQuick();
+}
+$("tabAdd").addEventListener("click", ()=> openQuick("expense"));
 
 /* ⚡ កត់ញឹកញាប់ — ចំណាយ/ចំណូលដដែលៗ (ប្រភេទ + ចំណាំ + ចំនួន ដូចគ្នា ≥ ៣ ដង ក្នុង ៩០ ថ្ងៃ) */
 function frequentItems(type){
@@ -2317,7 +2636,33 @@ function renderMonth(){
   renderBreakdown($("mBars"), mE.filter(e => e.type === monthType), monthType, openMonthCats,
     "ក្នុងខែនេះ", k => { $("mSearch").value = k; renderMonthEntries(); });
 
+  renderMonthCompare();
   renderMonthEntries();
+}
+// 📊 ខែនេះ ធៀបនឹងខែមុន (តាមប្រភេទ)
+function renderMonthCompare(){
+  const prev = shiftMonth(selMonth, -1);
+  const cur = flowEntries().filter(e => inMonth(e, selMonth) && e.type === monthType);
+  const old = flowEntries().filter(e => inMonth(e, prev) && e.type === monthType);
+  const card = $("mCmpCard");
+  card.hidden = !cur.length && !old.length;
+  if(card.hidden) return;
+  const by = (list) => { const m = {}; list.forEach(e => { m[e.category] = (m[e.category] || 0) + toUSDv(e.amount, e.currency); }); return m; };
+  const a = by(cur), b = by(old);
+  const ta = Object.values(a).reduce((t,v)=> t + v, 0), tb = Object.values(b).reduce((t,v)=> t + v, 0);
+  const word = monthType === "expense" ? "ចាយ" : "ចំណូល";
+  $("mCmpTitle").textContent = "📊 ខែ" + monthName(selMonth) + " ធៀបនឹងខែ" + monthName(prev);
+  const d = ta - tb, pct = tb > 0 ? Math.round(d / tb * 100) : null;
+  const good = monthType === "expense" ? d <= 0 : d >= 0;
+  $("mCmpHead").innerHTML = tb > 0.004 || ta > 0.004
+    ? `${word}ខែនេះ <b>${fmtUSD(ta)}</b> · ខែមុន ${fmtUSD(tb)}<br><span class="${good ? "pos" : "neg"}">${Math.abs(d) < 0.005 ? "ស្មើខែមុន" : (d > 0 ? "▲ ច្រើនជាង " : "▼ តិចជាង ") + fmtUSD(Math.abs(d)) + (pct !== null && Math.abs(d) >= 0.005 ? " (" + khNum(Math.abs(pct)) + "%)" : "")}</span>` : "";
+  const cats = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort((x, y) => Math.max(a[y]||0, b[y]||0) - Math.max(a[x]||0, b[x]||0)).slice(0, 6);
+  const max = Math.max(1e-9, ...cats.map(c => Math.max(a[c] || 0, b[c] || 0)));
+  $("mCmp").innerHTML = cats.map(c => `<div class="cmp-row">
+      <div class="cmp-l"><span>${catStyle(c).icon} ${esc(c)}</span><b>${fmtUSD(a[c] || 0)}</b></div>
+      <div class="cmp-bar now"><span style="width:${((a[c] || 0) / max * 100).toFixed(1)}%"></span></div>
+      <div class="cmp-bar prev"><span style="width:${((b[c] || 0) / max * 100).toFixed(1)}%"></span></div>
+    </div>`).join("");
 }
 /* ===== សរុបតាមប្រភេទ + ចំណាំ (ប្រើទាំង សង្ខេបខែ និង សង្ខេបឆ្នាំ) ===== */
 const openMonthCats = new Set();
@@ -3059,6 +3404,7 @@ function forceLogout(){
   lsSet(SESSION_KEY, JSON.stringify({ username: name }));   // ចងចាំឈ្មោះ តែមិនចងចាំ token
   history.replaceState(null, "", location.pathname + location.search);
   $("appRoot").hidden = true;
+  $("tabbar").hidden = true; document.body.classList.remove("has-tabs");
   $("loginScreen").hidden = false;
   $("authUsername").value = name;
   showAuth("pLogin");
@@ -3075,6 +3421,7 @@ $("logout").addEventListener("click", ()=>{
   lsDel(SESSION_KEY);
   history.replaceState(null, "", location.pathname + location.search);
   $("appRoot").hidden = true;
+  $("tabbar").hidden = true; document.body.classList.remove("has-tabs");
   $("loginScreen").hidden = false;
   $("authPin").value = "";
   showAuth("pLogin");
@@ -3194,7 +3541,7 @@ function renderMissing(){
     const wd = new Date(+ds.slice(0,4), +ds.slice(5,7) - 1, +ds.slice(8,10)).getDay();
     r.innerHTML = `<span class="md">${khDate(ds)}<small>ថ្ងៃ${KM_WEEKDAYS[wd]}</small></span>
       <button type="button" class="mi">＋ ចំណូល</button><button type="button" class="me">－ ចំណាយ</button><button type="button" class="mq">គ្មាន</button>`;
-    const go = type => { openForm(type); $("fDate").value = ds; renderForm(); };
+    const go = type => openQuick(type, null, null, ds);
     r.querySelector(".mi").addEventListener("click", ()=> go("income"));
     r.querySelector(".me").addEventListener("click", ()=> go("expense"));
     r.querySelector(".mq").addEventListener("click", ()=>{ quietDays.push(ds); saveQuiet(); renderMissing(); renderMissLink(); renderAlerts(); });
@@ -3391,8 +3738,8 @@ function renderDonut(container, list){
   }).join("");
   container.innerHTML = `<div class="donut-wrap">
     <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="ក្រាហ្វតាមប្រភេទ">${arcs}
-      <text x="60" y="57" text-anchor="middle" font-size="10" fill="#6B7773">សរុប</text>
-      <text x="60" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2A27">${fmtUSD(total)}</text></svg>
+      <text x="60" y="57" text-anchor="middle" font-size="10" style="fill:var(--soft)">សរុប</text>
+      <text x="60" y="72" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ink)">${fmtUSD(total)}</text></svg>
     <div class="donut-leg">${rows.map((r,i)=> `<div><i style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></i>
       <span>${r.other ? "" : catStyle(r.c).icon + " "}${esc(r.c)}</span><b>${khNum(Math.round(r.v / total * 100))}%</b></div>`).join("")}</div>
   </div>`;
@@ -3410,10 +3757,10 @@ function renderYearChart(y){
     const x = pad + i * bw, h1 = d.inc / max * (H - 34), h2 = d.exp / max * (H - 34);
     return `<rect x="${(x + bw*0.12).toFixed(1)}" y="${(H - 18 - h1).toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h1.toFixed(1)}" rx="2" fill="#3E7A50"/>
       <rect x="${(x + bw*0.52).toFixed(1)}" y="${(H - 18 - h2).toFixed(1)}" width="${(bw*0.36).toFixed(1)}" height="${h2.toFixed(1)}" rx="2" fill="#B04E40"/>
-      <text x="${(x + bw/2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#6B7773">${khNum(d.m)}</text>`;
+      <text x="${(x + bw/2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" style="fill:var(--soft)">${khNum(d.m)}</text>`;
   }).join("");
   $("yChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="ក្រាហ្វ ១២ ខែ">
-    <line x1="${pad}" y1="${H-18}" x2="${W-pad}" y2="${H-18}" stroke="#DCE1DE"/>${bars}</svg>
+    <line x1="${pad}" y1="${H-18}" x2="${W-pad}" y2="${H-18}" style="stroke:var(--line)"/>${bars}</svg>
     <div class="chart-leg"><span><i style="background:#3E7A50"></i>ចំណូល</span><span><i style="background:#B04E40"></i>ចំណាយ</span></div>`;
 }
 
@@ -4193,6 +4540,7 @@ function render(){
   renderBankHistory();
   if(currentView === "search") renderSearch();
   if(currentView === "missing") renderMissing();
+  if(currentView === "add") renderQuick();
 }
 
 /* ពង្រីកទំហំទាំងមូល តាមទទឹងអេក្រង់ — អេក្រង់ធំ = អក្សរធំ */
@@ -4201,6 +4549,7 @@ function fitToScreen(){
   const z = Math.max(1, Math.min(1.35, w / 340));
   document.querySelector(".wrap").style.zoom = z.toFixed(3);
   document.querySelector(".toast").style.zoom = z.toFixed(3);
+  document.querySelector(".tabbar").style.zoom = z.toFixed(3);
 }
 fitToScreen();
 window.addEventListener("resize", fitToScreen);
@@ -4213,7 +4562,7 @@ document.addEventListener("touchmove", e => { if(e.touches.length > 1) e.prevent
 let lastTouchEnd = 0;
 document.addEventListener("touchend", e => {
   const now = Date.now();
-  if(now - lastTouchEnd < 300 && !e.target.closest("input,textarea,select")) e.preventDefault();
+  if(now - lastTouchEnd < 300 && !e.target.closest("input,textarea,select,.kp,.tabbar")) e.preventDefault();
   lastTouchEnd = now;
 }, { passive:false });
 
