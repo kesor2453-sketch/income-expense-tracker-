@@ -1197,9 +1197,6 @@
         <button type="button" class="btn sv-dep" id="sDep">🐷 ដាក់សន្សំ</button>
         <button type="button" class="btn ghost" id="sWd">📤 ដកចេញ</button>
       </div>
-      <div class="sec-label"><span>គោលដៅសន្សំ</span><span style="font-weight:400">ចុចលើគោលដៅ ដើម្បីដាក់សន្សំ</span></div>
-      <div id="goalList"></div>
-
       <div class="card">
         <div class="field" style="margin-bottom:10px">
           <label for="gName">បង្កើតគោលដៅថ្មី (ចំនួនលុយ ស្រេចចិត្ត)</label>
@@ -1210,6 +1207,9 @@
           <button type="button" id="gAdd">＋ បង្កើត</button>
         </div>
       </div>
+      <div class="sec-label"><span>គោលដៅសន្សំ</span><span style="font-weight:400">ចុចលើគោលដៅ ដើម្បីដាក់សន្សំ</span></div>
+      <div id="goalList"></div>
+
 
       <button type="button" class="fold-btn" id="sFold">
         <span>📋 ប្រវត្តិសន្សំ</span><span class="fold-tg" id="sFoldTg">បង្ហាញ ▸</span>
@@ -3269,14 +3269,10 @@ function renderSavings(){
       <div class="g-amt"><b>${fmtUSD(g.s.t)}</b>${g.target ? `<span> / ${fmtUSD(g.target)}</span><span class="g-pct">${done ? "✓ សម្រេច" : Math.floor(pct) + "%"}</span>` : ""}</div>
       ${g.target ? `<div class="g-bar"><span style="width:${Math.max(2, pct)}%"></span></div>
         <div class="g-left">${done ? "🎉 សន្សំបានគ្រប់ហើយ!" : "នៅខ្វះ " + fmtUSD(g.target - g.s.t)}</div>` : ""}
-      <div class="g-acts">
-        <button type="button" class="g-add">＋ ដាក់សន្សំ</button>
-        <button type="button" class="g-out">－ ដក</button>
-      </div>`;
+`;
     card.querySelector(".g-nm").textContent = g.n || "មិនបានកំណត់គោលដៅ";
-    card.querySelector(".g-add").addEventListener("click", ()=> openForm("expense", SAVE_CAT, null, g.n || null));
     card.addEventListener("click", ev => { if(!ev.target.closest("button")) openQuickSave("expense", g.n || ""); });
-    card.querySelector(".g-out").addEventListener("click", ()=> openForm("income", SAVE_CAT, null, g.n || null));
+    card.style.cursor = "pointer";
     if(g.n){
       card.querySelector('[data-act="target"]').addEventListener("click", ()=>{
         const v = prompt("ចំនួនត្រូវសន្សំ សម្រាប់ «" + g.n + "» ($)\n(ទុកទទេ = គ្មានចំនួនគោលដៅ)", g.target || "");
