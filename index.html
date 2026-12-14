@@ -3074,9 +3074,11 @@ function renderAlerts(){
   }
 
   // ⚠️ ថវិកា (ខែបច្ចុប្បន្ន)
-  budgetRows(ym).filter(b => b.pct >= 80).forEach(b=>{
-    add(b.pct >= 100 ? "bad" : "warn", b.pct >= 100 ? "🚨" : "⚠️",
-      (b.pct >= 100 ? "លើសថវិកា " : "ជិតដល់ថវិកា ") + b.cat, "ចាយ " + fmtUSD(b.spent) + " / " + fmtUSD(b.budget) + " (" + khNum(Math.round(b.pct)) + "%)",
+  // ចាយស្មើថវិកា (១០០%) = មិនបង្ហាញ ; លើស (> ១០០%) = 🚨 ; ៨០%–ក្រោម ១០០% = ⚠️
+  budgetRows(ym).filter(b => b.pct >= 80 && Math.abs(b.spent - b.budget) > 0.005).forEach(b=>{
+    const over = b.spent > b.budget;
+    add(over ? "bad" : "warn", over ? "🚨" : "⚠️",
+      (over ? "លើសថវិកា " : "ជិតដល់ថវិកា ") + b.cat, "ចាយ " + fmtUSD(b.spent) + " / " + fmtUSD(b.budget) + " (" + khNum(Math.round(b.pct)) + "%)",
       [["មើល", ()=>{ selMonth = ym; render(); showView("month"); }, true]]);
   });
 }
@@ -3223,7 +3225,7 @@ function renderMonthBudget(){
   box.innerHTML = "";
   rows.forEach(b=>{
     const d = document.createElement("div");
-    d.className = "bud-row" + (b.pct >= 100 ? " over" : b.pct >= 80 ? " warn" : "");
+    d.className = "bud-row" + (b.spent > b.budget + 0.005 ? " over" : b.pct >= 80 ? " warn" : "");
     d.innerHTML = `<div class="bt"><span>${catStyle(b.cat).icon} ${esc(b.cat)}</span>
       <span>${fmtUSD(b.spent)} / ${fmtUSD(b.budget)}</span></div>
       <div class="bud-bar"><span style="width:${Math.min(100, Math.max(2, b.pct))}%"></span></div>`;
@@ -3350,7 +3352,7 @@ function monthReportText(){
   const cats = Object.keys(by).sort((a,b)=> by[b] - by[a]);
   if(cats.length){ lines.push("", "ចំណាយតាមប្រភេទ:"); cats.forEach(c => lines.push(catStyle(c).icon + " " + c + ": " + fmtUSD(by[c]))); }
   const bud = budgetRows(selMonth);
-  if(bud.length){ lines.push("", "ថវិកា:"); bud.forEach(b => lines.push((b.pct >= 100 ? "🚨 " : b.pct >= 80 ? "⚠️ " : "✅ ") + b.cat + ": " + fmtUSD(b.spent) + " / " + fmtUSD(b.budget))); }
+  if(bud.length){ lines.push("", "ថវិកា:"); bud.forEach(b => lines.push((b.spent > b.budget + 0.005 ? "🚨 " : b.pct >= 80 && b.spent < b.budget - 0.005 ? "⚠️ " : "✅ ") + b.cat + ": " + fmtUSD(b.spent) + " / " + fmtUSD(b.budget))); }
   lines.push("", "🐷 ប្រាក់សន្សំ: " + fmtUSD(saveBal(savingsEntries()).t));
   return lines.join("\n");
 }
