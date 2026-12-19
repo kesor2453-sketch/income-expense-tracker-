@@ -129,6 +129,45 @@
   .kp button.op{background:var(--line-soft);color:var(--soft);}
   .kp button.ok{background:var(--green);color:#fff;font-size:26px;}
 
+  /* 🗓️ ប្រតិទិនចំណាយ */
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .cal-wd{margin-bottom:5px;}
+  .cal-wd span{text-align:center;font-size:12px;color:var(--soft);font-weight:700;}
+  .cal-c{aspect-ratio:1/1.05;border:none;border-radius:12px;background:var(--line-soft);color:var(--ink);font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;min-width:0;transition:transform .12s;}
+  .cal-c:active{transform:scale(.92);}
+  .cal-c b{font-size:14px;line-height:1;}
+  .cal-c small{font-size:9.5px;line-height:1.1;opacity:.85;max-width:100%;overflow:hidden;white-space:nowrap;}
+  .cal-c.empty{background:none;}
+  .cal-c.fut{opacity:.4;}
+  .cal-c.l1{background:#FBE3DE;} .cal-c.l2{background:#F5BDB2;} .cal-c.l3{background:#EB8E7D;color:#fff;} .cal-c.l4{background:#C9533F;color:#fff;}
+  .cal-c.inc-only{box-shadow:inset 0 0 0 2px var(--inc);}
+  .cal-c.today{box-shadow:inset 0 0 0 2px var(--green);}
+  .cal-c.sel{outline:2.5px solid var(--ink);outline-offset:1px;}
+  .cal-leg{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--soft);font-weight:500;}
+  .cal-leg i{width:12px;height:12px;border-radius:3px;display:inline-block;}
+  .cal-leg .l1{background:#FBE3DE;} .cal-leg .l2{background:#F5BDB2;} .cal-leg .l3{background:#EB8E7D;} .cal-leg .l4{background:#C9533F;}
+  .cal-day{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:10px;animation:viewIn .22s ease;}
+  .cal-day-h{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:700;margin-bottom:8px;flex-wrap:wrap;}
+  .cal-day-h span:last-child{font-weight:600;color:var(--soft);font-size:13.5px;}
+  /* 💡 ការណែនាំ */
+  .tips{border:1.5px solid var(--line);}
+  .tip{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:14.5px;line-height:1.5;}
+  .tip:last-child{border-bottom:none;padding-bottom:0;}
+  .tip .ti{font-size:20px;line-height:1.3;flex-shrink:0;}
+  .tip b{font-weight:700;} .tip .up{color:var(--exp);font-weight:700;} .tip .down{color:var(--inc);font-weight:700;}
+  /* ✨ ចលនា */
+  @keyframes viewIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
+  @keyframes savedFlash{0%{box-shadow:0 0 0 0 rgba(78,138,119,.55);}100%{box-shadow:0 0 0 14px rgba(78,138,119,0);}}
+  @keyframes tabBounce{0%{transform:translateY(0) scale(1);}40%{transform:translateY(-4px) scale(1.12);}100%{transform:translateY(-1px) scale(1.06);}}
+  .view.active{animation:viewIn .28s cubic-bezier(.2,.8,.2,1) !important;}
+  .qa-amt.saved{animation:pop .35s ease, savedFlash .6s ease;}
+  .kp button.ok.saved{animation:pop .35s ease;}
+  .tabbar button.on img{animation:tabBounce .35s ease;}
+  .swipe,.card,.alert,.more-it{animation:viewIn .3s ease both;}
+  .more-it:nth-child(2){animation-delay:.03s;} .more-it:nth-child(3){animation-delay:.06s;} .more-it:nth-child(4){animation-delay:.09s;} .more-it:nth-child(5){animation-delay:.12s;} .more-it:nth-child(6){animation-delay:.15s;}
+  .toast.show{animation:pop .3s ease;}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important;} }
   /* 🎨 រូប 3D */
   .e3d{width:1.3em;height:1.3em;object-fit:contain;display:block;margin:auto;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.12));}
   .emoji-row button .e3d{width:26px;height:26px;}
@@ -746,6 +785,7 @@
     .chip.on{background:var(--green);color:#fff;border-color:var(--green);}
     .login .card{background:var(--card);}
     .more-it{box-shadow:none;color:#1F2A27;}
+    .cal-c.l1,.cal-leg .l1{background:#4A2C27;} .cal-c.l2,.cal-leg .l2{background:#6E3A31;} .cal-c.l3,.cal-leg .l3{background:#A24E3F;} .cal-c.l4,.cal-leg .l4{background:#D9604A;}
     .more-it small{color:#4D5A56;}
     .tabbar button.on img{background:rgba(108,192,138,.18);}
   }
@@ -867,6 +907,10 @@
         <label class="hfrom">📅 <span id="hFrom"></span> ✎<input type="month" id="hFromIn" aria-label="ជ្រើសខែចាប់ផ្តើមគិត"></label>
       </div>
       <div id="alerts"></div>
+      <div class="card tips" id="tipsCard" hidden>
+        <div class="card-h"><span>💡 ការណែនាំខែនេះ</span></div>
+        <div id="tips"></div>
+      </div>
       <div class="card" id="recurPick" hidden></div>
 
       <div class="sec-label"><span>ប្រតិបត្តិការថ្មីៗ</span><button type="button" class="text-btn" data-go="month">មើលទាំងអស់ ›</button></div>
@@ -1034,6 +1078,15 @@
         </div>
         <div id="mDonut"></div>
         <div id="mBars"></div>
+      </div>
+      <div class="card" id="mCalCard">
+        <div class="card-h"><span>🗓️ ប្រតិទិនចំណាយ</span><span class="cal-leg">តិច <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> ច្រើន</span></div>
+        <div class="cal-grid cal-wd"><span>ច</span><span>អ</span><span>ពុ</span><span>ព្រ</span><span>សុ</span><span>ស</span><span>អា</span></div>
+        <div class="cal-grid" id="mCal"></div>
+        <div id="mCalDay" class="cal-day" hidden>
+          <div class="cal-day-h" id="mCalDayH"></div>
+          <div id="mCalDayList"></div>
+        </div>
       </div>
       <div class="card" id="mCmpCard" hidden>
         <div class="card-h"><span id="mCmpTitle">📊 ធៀបនឹងខែមុន</span></div>
@@ -2020,11 +2073,12 @@ function renderHome(){
   $("hFromIn").value = balStart;
   $("hFromIn").max = todayStr().slice(0,7);
   // ធំ = លុយនៅសល់សរុប ; តូច = សមតុល្យខែនេះ
-  $("hNet").textContent = fmtUSD(carry + net.t);
+  countUp($("hNet"), carry + net.t);
   $("hNetDet").textContent = "";
   $("hHave").textContent = fmtUSD(net.t);
-  $("hInc").textContent = fmtUSD(inc.t);
-  $("hExp").textContent = fmtUSD(exp.t);
+  countUp($("hInc"), inc.t);
+  countUp($("hExp"), exp.t);
+  renderTips();
 
   $("tSave").textContent = fmtUSD(saveBal(savingsEntries()).t);
   const evs = eventNames();
@@ -2501,6 +2555,7 @@ function saveQuick(){
     saveEntries();
     render();
     const bal = saveBal(savingsEntries().filter(e => (e.note || "").trim() === goal)).t;
+    flashSaved();
     toast((qa.type === "expense" ? "🐷 បានដាក់សន្សំ " : "📤 បានដក ") + fmtAmt(amount, qa.cur) + " · " + (goal || "សន្សំ") + " មាន " + fmtUSD(bal));
     qa.expr = ""; qa.recur = false; qa.cur = "USD"; qa.curManual = false;
     renderQuick();
@@ -2523,12 +2578,20 @@ function saveQuick(){
   saveEntries();
   render();
   const dayList = entries.filter(e => e.date === date && e.type === qa.type && !isSave(e) && !isDebt(e) && !isEvent(e));
+  flashSaved();
   toast("✅ " + fmtAmt(amount, qa.cur) + " · " + (date === todayStr() ? "ថ្ងៃនេះ" : khDate(date)) + (qa.type === "income" ? " ចំណូល " : " ចាយ ") + fmtUSD(sumOf(dayList).t));
   qa.expr = ""; qa.chips = new Set(); qa.recur = false; qa.cur = "USD"; qa.curManual = false;
   $("qNote").value = "";
   renderQuick();
 }
 $("tabAdd").addEventListener("click", ()=> openQuick("expense"));
+function flashSaved(){
+  [$("qAmtBox"), document.querySelector('#qKeys [data-k="ok"]')].forEach(el=>{
+    el.classList.remove("saved"); void el.offsetWidth; el.classList.add("saved");
+    setTimeout(()=> el.classList.remove("saved"), 650);
+  });
+  try{ navigator.vibrate && navigator.vibrate(15); }catch(e){}
+}
 
 /* ⚡ កត់ញឹកញាប់ — ចំណាយ/ចំណូលដដែលៗ (ប្រភេទ + ចំណាំ + ចំនួន ដូចគ្នា ≥ ៣ ដង ក្នុង ៩០ ថ្ងៃ) */
 function frequentItems(type){
@@ -2776,6 +2839,7 @@ function renderMonth(){
     "ក្នុងខែនេះ", k => { $("mSearch").value = k; renderMonthEntries(); });
 
   renderMonthCompare();
+  renderMonthCal();
   renderMonthEntries();
 }
 // 📊 ខែនេះ ធៀបនឹងខែមុន (តាមប្រភេទ)
@@ -3698,6 +3762,109 @@ $("msAllQuiet").addEventListener("click", ()=>{
   const days = missingDays(missMonth);
   if(!confirm("បញ្ជាក់ថា " + khNum(days.length) + " ថ្ងៃនេះ គ្មានចំណូល/ចំណាយ?")) return;
   quietDays.push(...days); saveQuiet(); renderMissing(); renderMissLink(); renderAlerts();
+});
+
+/* ================= ✨ លេខរាប់ឡើង ================= */
+function countUp(el, to){
+  const from = typeof el._v === "number" ? el._v : 0;
+  el._v = to;
+  if(Math.abs(to - from) < 0.005 || matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden){ el.textContent = fmtUSD(to); return; }
+  const t0 = performance.now(), D = 650;
+  cancelAnimationFrame(el._raf);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmtUSD(from + (to - from) * e);
+    if(k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+
+/* ================= 💡 ការណែនាំប្រចាំខែ ================= */
+function renderTips(){
+  const box = $("tips"), card = $("tipsCard");
+  const ym = selMonth, today = todayStr(), isNow = ym === today.slice(0,7);
+  const flow = flowEntries();
+  const curM = flow.filter(e => inMonth(e, ym));
+  const exp = curM.filter(e => e.type === "expense");
+  const tips = [];
+  // ១) អាចចាយបានប៉ុន្មានក្នុងមួយថ្ងៃ
+  const dim = daysInMonth(ym), dayNow = +today.slice(8,10);
+  const net = signedSum(cashEntries().filter(e => inMonth(e, ym))).t;
+  const spent = sumOf(exp).t;
+  if(isNow){
+    const left = dim - dayNow + 1;
+    const avg = spent / dayNow;
+    if(net > 0.004) tips.push(["📆", `នៅសល់ <b>${khNum(left)} ថ្ងៃ</b> — អាចចាយបាន <b>${fmtUSD(net / left)}/ថ្ងៃ</b>` + (spent > 0 ? ` <span style="color:var(--soft)">(ជាមធ្យមកំពុងចាយ ${fmtUSD(avg)}/ថ្ងៃ)</span>` : "")]);
+    else if(net < -0.004) tips.push(["⚠️", `ខែនេះចាយលើសចំណូល <b class="up">${fmtUSD(-net)}</b> — សាកកាត់បន្ថយបន្តិច`]);
+  } else if(exp.length){
+    tips.push(["📆", `ជាមធ្យមចាយ <b>${fmtUSD(spent / dim)}/ថ្ងៃ</b> ក្នុង${monthLabel(ym)}`]);
+  }
+  // ២) ប្រភេទដែលប្រែប្រួលច្រើនជាងគេ (ធៀបរយៈពេលដូចគ្នានៃខែមុន)
+  const prev = shiftMonth(ym, -1);
+  const upto = isNow ? dayNow : 31;
+  const by = list => { const m = {}; list.forEach(e => { m[e.category] = (m[e.category] || 0) + toUSDv(e.amount, e.currency); }); return m; };
+  const a = by(exp), b = by(flow.filter(e => inMonth(e, prev) && e.type === "expense" && +e.date.slice(8,10) <= upto));
+  let up = null, down = null;
+  Object.keys({ ...a, ...b }).forEach(c=>{
+    const x = a[c] || 0, y = b[c] || 0, d = x - y;
+    if(y < 1 || Math.abs(d) < 5) return;
+    const pct = d / y * 100;
+    if(pct >= 15 && (!up || d > up.d)) up = { c, d, pct };
+    if(pct <= -15 && (!down || d < down.d)) down = { c, d, pct };
+  });
+  if(up) tips.push([catStyle(up.c).icon, `<b>${esc(up.c)}</b> ច្រើនជាងខែមុន <span class="up">▲ ${khNum(Math.round(up.pct))}%</span> (+${fmtUSD(up.d)})` + (isNow ? " គិតត្រឹមថ្ងៃនេះ" : "")]);
+  else if(down) tips.push([catStyle(down.c).icon, `<b>${esc(down.c)}</b> តិចជាងខែមុន <span class="down">▼ ${khNum(Math.round(-down.pct))}%</span> (−${fmtUSD(-down.d)}) 👍`]);
+  // ៣) ចំណាយធំបំផុត
+  if(exp.length >= 3){
+    const big = exp.slice().sort((p, q) => toUSDv(q.amount, q.currency) - toUSDv(p.amount, p.currency))[0];
+    tips.push(["💸", `ចាយធំបំផុត៖ <b>${esc(big.note || big.category)}</b> ${fmtAmt(big.amount, big.currency)} <span style="color:var(--soft)">(${khNum(+big.date.slice(8,10))} ${monthName(ym)})</span>`]);
+  }
+  card.hidden = !tips.length;
+  box.innerHTML = tips.map(([i, h]) => `<div class="tip"><span class="ti">${i}</span><span>${h}</span></div>`).join("");
+}
+
+/* ================= 🗓️ ប្រតិទិនចំណាយ ================= */
+let calSel = "";
+function renderMonthCal(){
+  const ym = selMonth, grid = $("mCal"), today = todayStr();
+  if(calSel.slice(0,7) !== ym) calSel = "";
+  const dim = daysInMonth(ym);
+  const first = (new Date(+ym.slice(0,4), +ym.slice(5,7) - 1, 1).getDay() + 6) % 7;   // ចន្ទ = ០
+  const flow = flowEntries().filter(e => inMonth(e, ym));
+  const expD = {}, incD = {};
+  flow.forEach(e => { const d = +e.date.slice(8,10), v = toUSDv(e.amount, e.currency); if(e.type === "expense") expD[d] = (expD[d] || 0) + v; else incD[d] = (incD[d] || 0) + v; });
+  const max = Math.max(0, ...Object.values(expD));
+  const short = v => v >= 1000 ? "$" + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : v >= 100 ? "$" + Math.round(v) : "$" + (Math.round(v * 10) / 10);
+  let html = "";
+  for(let i = 0; i < first; i++) html += `<span class="cal-c empty"></span>`;
+  for(let d = 1; d <= dim; d++){
+    const ds = ym + "-" + String(d).padStart(2, "0"), v = expD[d] || 0;
+    const lv = v > 0 ? Math.min(4, Math.ceil(v / (max || 1) * 4)) : 0;
+    const cls = ["cal-c", lv ? "l" + lv : "", !v && incD[d] ? "inc-only" : "", ds === today ? "today" : "", ds === calSel ? "sel" : "", ds > today ? "fut" : ""].filter(Boolean).join(" ");
+    html += `<button type="button" class="${cls}" data-d="${ds}"><b>${khNum(d)}</b><small>${v ? short(v) : incD[d] ? "+" : ""}</small></button>`;
+  }
+  grid.innerHTML = html;
+  renderCalDay();
+}
+function renderCalDay(){
+  const box = $("mCalDay");
+  box.hidden = !calSel;
+  if(!calSel) return;
+  const list = entries.filter(e => e.date === calSel);
+  const fl = list.filter(e => !isSave(e) && !isDebt(e) && !isEvent(e));
+  const ex = sumOf(fl.filter(e => e.type === "expense")).t, inc = sumOf(fl.filter(e => e.type === "income")).t;
+  const wd = new Date(+calSel.slice(0,4), +calSel.slice(5,7) - 1, +calSel.slice(8,10)).getDay();
+  // ក្បាលថ្ងៃ បង្ហាញដោយបញ្ជីរួចហើយ — បង្ហាញតែពេលគ្មានប្រតិបត្តិការ
+  $("mCalDayH").hidden = list.length > 0;
+  $("mCalDayH").innerHTML = `<span>ថ្ងៃ${KM_WEEKDAYS[wd]} ${khDate(calSel)}</span><span>ចាយ ${fmtUSD(ex)}${inc ? " · ចំណូល " + fmtUSD(inc) : ""}</span>`;
+  renderEntries($("mCalDayList"), list, "គ្មានប្រតិបត្តិការថ្ងៃនេះទេ");
+}
+$("mCal").addEventListener("click", e=>{
+  const b = e.target.closest(".cal-c[data-d]");
+  if(!b) return;
+  calSel = calSel === b.dataset.d ? "" : b.dataset.d;
+  $("mCal").querySelectorAll(".cal-c").forEach(x => x.classList.toggle("sel", x.dataset.d === calSel));
+  renderCalDay();
 });
 
 /* ================= 🔁 ប្រចាំខែ — ខែភ្លេច / ការពារស្ទួន ================= */
