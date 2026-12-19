@@ -129,6 +129,51 @@
   .kp button.op{background:var(--line-soft);color:var(--soft);}
   .kp button.ok{background:var(--green);color:#fff;font-size:26px;}
 
+  /* 👛 កាបូប */
+  .wal-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 14px;padding:2px;}
+  .wal-strip::-webkit-scrollbar{display:none;}
+  .wal-card{flex:0 0 auto;min-width:150px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:10px 12px;font-family:var(--font);color:var(--ink);display:flex;flex-direction:column;gap:2px;}
+  .wal-card .wn{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--soft);}
+  .wal-card .wn .e3d,.wal-card .wn .wi{width:22px;height:22px;margin:0;font-size:18px;}
+  .wal-card .wu{font-size:17px;font-weight:700;}
+  .wal-card .wk{font-size:13.5px;font-weight:600;color:var(--soft);}
+  .wal-card.xf{min-width:92px;align-items:center;justify-content:center;background:var(--inc-bg);border-color:transparent;color:var(--green);font-weight:700;font-size:14px;}
+  .wal-card.xf b{font-size:22px;}
+  .neg-v{color:var(--exp) !important;}
+  .wal-hero .big{font-size:34px;font-weight:700;margin:2px 0 6px;}
+  .wal-cur{display:flex;gap:14px;font-size:15px;font-weight:700;opacity:.92;}
+  .wal-item{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;}
+  .wal-item .wh{display:flex;align-items:center;gap:10px;}
+  .wal-item .wh .wi{width:42px;height:42px;border-radius:14px;background:var(--line-soft);display:grid;place-items:center;font-size:22px;flex-shrink:0;}
+  .wal-item .wh .wt{flex:1;min-width:0;}
+  .wal-item .wh .wt b{display:block;font-size:16px;}
+  .wal-item .wh .wt small{color:var(--soft);font-size:12.5px;}
+  .wal-item .wh button{border:none;background:var(--line-soft);color:var(--soft);width:36px;height:36px;border-radius:11px;font-size:15px;}
+  .wal-item .wv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .wal-item .wv div{background:var(--bg);border-radius:12px;padding:8px 10px;}
+  .wal-item .wv small{display:block;font-size:11.5px;color:var(--soft);}
+  .wal-item .wv b{font-size:17px;}
+  .wal-edit{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:12px;display:grid;gap:8px;}
+  .wal-edit .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .wal-edit .r2 .field{margin:0;}
+  .wal-edit .icons{display:flex;gap:6px;flex-wrap:wrap;}
+  .wal-edit .icons button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;}
+  .wal-edit .icons button.on{border-color:var(--green);background:var(--inc-bg);}
+  .xf-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:14px;}
+  .xf-item:last-child{border-bottom:none;}
+  .xf-item .xt{flex:1;min-width:0;}
+  .xf-item .xt small{display:block;color:var(--soft);font-size:12px;}
+  .xf-item b{white-space:nowrap;}
+  .xf-item button{border:none;background:var(--exp-bg);color:var(--exp);width:30px;height:30px;border-radius:9px;}
+  .qa-xfer{display:grid;gap:6px;}
+  .xf-lbl{font-size:12.5px;font-weight:700;color:var(--soft);}
+  .xf-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;}
+  .xf-row::-webkit-scrollbar{display:none;}
+  .xf-row button{flex-shrink:0;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px 7px 8px;font-family:var(--font);font-size:14px;font-weight:600;color:var(--ink);}
+  .xf-row button .e3d{width:22px;height:22px;margin:0;}
+  .xf-row button.on{border-color:var(--green);background:var(--inc-bg);color:var(--green);}
+  #view-add.xfer .qa-type,#view-add.xfer .qa-cats,#view-add.xfer .qa-favs,#view-add.xfer .qa-chiprow,#view-add.xfer #qRecur,#view-add.xfer #qWal{display:none !important;}
+  .g-wal{background:linear-gradient(145deg,#F2E9FB,#DCCBF3);}
   /* 🗓️ ប្រតិទិនចំណាយ */
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
   .cal-wd{margin-bottom:5px;}
@@ -906,6 +951,7 @@
         </div>
         <label class="hfrom">📅 <span id="hFrom"></span> ✎<input type="month" id="hFromIn" aria-label="ជ្រើសខែចាប់ផ្តើមគិត"></label>
       </div>
+      <div class="wal-strip" id="walStrip"></div>
       <div id="alerts"></div>
       <div class="card tips" id="tipsCard" hidden>
         <div class="card-h"><span>💡 ការណែនាំខែនេះ</span></div>
@@ -981,6 +1027,10 @@
           <button type="button" class="btn wz-next" id="wzNext">បន្ទាប់ ›</button>
         </div>
 
+        <div class="field wz3" id="fWalField">
+          <label>👛 កាបូប</label>
+          <div class="chips" id="fWal"></div>
+        </div>
         <div class="field wz3" id="fDueField" hidden>
           <label for="fDue">⏰ ថ្ងៃកំណត់សង (ស្រេចចិត្ត — នឹងរំលឹកនៅទំព័រដើម)</label>
           <input type="date" id="fDue">
@@ -1009,6 +1059,7 @@
         <div class="qa-side">
           <label class="qa-pill">📅 <span id="qDateLbl">ថ្ងៃនេះ</span><input type="date" id="qDate" aria-label="ថ្ងៃខែ"></label>
           <button type="button" class="qa-pill" id="qRecur">🔁 រៀងរាល់ខែ</button>
+          <button type="button" class="qa-pill" id="qWal">💵 សាច់ប្រាក់</button>
         </div>
         <div class="qa-main">
           <div class="qa-expr" id="qExpr"></div>
@@ -1016,6 +1067,10 @@
         </div>
       </div>
       <div class="qa-cats" id="qCats"></div>
+      <div class="qa-xfer" id="qXfer" hidden>
+        <div class="xf-lbl">ពីកាបូប</div><div class="xf-row" id="qXFrom"></div>
+        <div class="xf-lbl">ទៅកាបូប</div><div class="xf-row" id="qXTo"></div>
+      </div>
       <div class="qa-strip">
         <input type="text" id="qNote" placeholder="📝 ចំណាំ..." enterkeyhint="done">
         <span class="qa-favs" id="qFav"></span>
@@ -1032,6 +1087,7 @@
     <!-- 📂 ផ្សេងៗ -->
     <section class="view" id="view-more">
       <div class="more-grid">
+        <button type="button" class="more-it g-wal" data-go="wallets"><img src="icons/e/1f45b.webp" alt=""><b>កាបូបលុយ</b><small id="tWal">សាច់ប្រាក់ · ABA · ACLEDA</small></button>
         <button type="button" class="more-it g-sav" data-go="savings"><img src="icons/menu/savings.png" alt=""><b>សន្សំប្រាក់</b><small id="tSave"></small></button>
         <button type="button" class="more-it g-debt" data-go="debt"><img src="icons/menu/debt.png" alt=""><b>ជំពាក់ / សង</b><small id="tDebt"></small></button>
         <button type="button" class="more-it g-evt" data-go="event"><img src="icons/menu/event.png" alt=""><b>កម្មវិធី</b><small id="tEvt"></small></button>
@@ -1259,6 +1315,23 @@
     </section>
 
     <!-- SAVINGS -->
+    <!-- 👛 កាបូបលុយ -->
+    <section class="view" id="view-wallets">
+      <div class="hero wal-hero">
+        <div class="lbl">លុយក្នុងកាបូបទាំងអស់</div>
+        <div class="big" id="wTotal">$0</div>
+        <div class="wal-cur"><span id="wTotU">$0</span><span id="wTotK">0៛</span></div>
+      </div>
+      <div class="share-row" style="grid-template-columns:1fr 1fr">
+        <button type="button" class="btn" id="wXfer">⇄ ផ្ទេរលុយ</button>
+        <button type="button" class="btn ghost" id="wAdd">＋ កាបូបថ្មី</button>
+      </div>
+      <div id="wList"></div>
+      <div class="sec-label"><span>⇄ ប្រវត្តិផ្ទេររវាងកាបូប</span></div>
+      <div class="card" id="wXList"></div>
+      <div class="mini-label" style="margin:10px 4px">💡 ការផ្ទេររវាងកាបូប (ឧ. ABA → ACLEDA, ដកពី ATM) មិនរាប់ជាចំណូល ឬចំណាយទេ។ «លុយដើម» គឺលុយដែលមានក្នុងកាបូបនៅ​ពេលចាប់ផ្តើមគិត (<span id="wFrom"></span>)។</div>
+    </section>
+
     <section class="view" id="view-savings">
       <div class="type-sum" style="background:#A87A2E">
         <div class="l">ប្រាក់សន្សំសរុប</div>
@@ -1636,7 +1709,7 @@ function pushSettings(){
     try{
       await apiCall("saveSettings", { username: currentUser.username, token: currentUser.token,
         settings: { cats: userCats, notes: customNotes, hidden: hiddenNotes, goals: goalTargets, rate: KHR_RATE,
-                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports, balFrom: balStartUser } });
+                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports, balFrom: balStartUser, wallets, transfers } });
     }catch(e){ console.error("saveSettings failed", e); }
   }, 600);
 }
@@ -1655,6 +1728,8 @@ function applyServerSettings(st){
   if(Array.isArray(st.quiet)) lsSet(userKey(QUIET_KEY), JSON.stringify(st.quiet));
   if(Array.isArray(st.imports)) lsSet(userKey(BANK_IMPORTS_KEY), JSON.stringify(st.imports));
   if(typeof st.balFrom === "string") lsSet(userKey(BAL_START_KEY), /^\d{4}-\d{2}$/.test(st.balFrom) ? st.balFrom : "");
+  if(Array.isArray(st.wallets) && st.wallets.length) lsSet(userKey(WALLETS_KEY), JSON.stringify(st.wallets));
+  if(Array.isArray(st.transfers)) lsSet(userKey(TRANSFERS_KEY), JSON.stringify(st.transfers));
 }
 const ucat = type => (userCats[type] = userCats[type] || { added: [], hidden: [] });
 function catsFor(type){
@@ -1696,6 +1771,11 @@ function refreshBalStart(){
 }
 // សល់ពីខែមុន = ចំណូល − ចំណាយ ចាប់ពី balStart ដល់មុនខែ ym
 const carryBefore = ym => signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) >= balStart && e.date.slice(0,7) < ym)).t;
+// 👛 កាបូបលុយ + ការផ្ទេររវាងកាបូប (តាមអ្នកប្រើ, sync ជាមួយការកំណត់)
+const WALLETS_KEY = "tracker_wallets_v1", TRANSFERS_KEY = "tracker_transfers_v1", LAST_WALLET_KEY = "tracker_last_wallet_v1";
+const DEFAULT_WALLETS = [{ id: "cash", name: "សាច់ប្រាក់", icon: "💵" }, { id: "aba", name: "ABA", icon: "🏦" }, { id: "acleda", name: "ACLEDA", icon: "🏛️" }];
+const WALLET_ICONS = ["💵","🏦","🏛️","💳","👛","📱","💰","🪙"];
+let wallets = [], transfers = [];
 const BANK_IMPORTS_KEY = "tracker_bank_imports_v1";   // ប្រវត្តិការបញ្ចូលពីធនាគារ
 let bankImports = [];
 const QUIET_KEY = "tracker_quiet_v1";
@@ -1727,10 +1807,15 @@ function loadUserNotes(){
   try { bankImports = JSON.parse(lsGet(userKey(BANK_IMPORTS_KEY)) || "[]") || []; } catch(e){ bankImports = []; }
   if(!Array.isArray(bankImports)) bankImports = [];
   balStartUser = /^\d{4}-\d{2}$/.test(lsGet(userKey(BAL_START_KEY)) || "") ? lsGet(userKey(BAL_START_KEY)) : "";
+  try { wallets = JSON.parse(lsGet(userKey(WALLETS_KEY)) || "[]") || []; } catch(e){ wallets = []; }
+  if(!Array.isArray(wallets) || !wallets.length) wallets = DEFAULT_WALLETS.map(w => ({ ...w, open: { u: 0, k: 0 } }));
+  if(!wallets.some(w => w.id === "cash")) wallets.unshift({ id: "cash", name: "សាច់ប្រាក់", icon: "💵", open: { u: 0, k: 0 } });
+  try { transfers = JSON.parse(lsGet(userKey(TRANSFERS_KEY)) || "[]") || []; } catch(e){ transfers = []; }
+  if(!Array.isArray(transfers)) transfers = [];
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
-  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1", "tracker_bank_imports_v1", "tracker_bal_start_v1"].forEach(base=>{
+  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1", "tracker_bank_imports_v1", "tracker_bal_start_v1", "tracker_bal_from_v2", "tracker_wallets_v1", "tracker_transfers_v1", "tracker_last_wallet_v1"].forEach(base=>{
     const v = lsGet(base + "__" + oldName);
     if(v !== null){ lsSet(base + "__" + newName, v); lsDel(base + "__" + oldName); }
   });
@@ -2006,8 +2091,8 @@ function showApp(){
 }
 
 /* ================= ប្តូរទំព័រ ================= */
-const VIEW_SECTION = { add:"add", more:"more", missing:"missing", bank:"bank", search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
-const VIEW_TITLE = { add:"បញ្ចូលថ្មី", more:"ផ្សេងៗ", missing:"ថ្ងៃភ្លេចបញ្ចូល", bank:"យកពីធនាគារ", search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
+const VIEW_SECTION = { wallets:"wallets", add:"add", more:"more", missing:"missing", bank:"bank", search:"search", home:"home", form:"form", month:"month", year:"year", all:"all", savings:"savings", event:"event", debt:"debt", settings:"settings" };
+const VIEW_TITLE = { wallets:"កាបូបលុយ", add:"បញ្ចូលថ្មី", more:"ផ្សេងៗ", missing:"ថ្ងៃភ្លេចបញ្ចូល", bank:"យកពីធនាគារ", search:"ស្វែងរក", month:"សង្ខេបខែ", year:"សង្ខេបឆ្នាំ", all:"សង្ខេបទាំងអស់", savings:"សន្សំប្រាក់", event:"កម្មវិធី", debt:"ជំពាក់ / សងលុយ", settings:"ការកំណត់" };
 
 function showView(v, push = true){
   if(!VIEW_SECTION[v]) v = "home";
@@ -2021,12 +2106,13 @@ function showView(v, push = true){
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + VIEW_SECTION[v]));
   $("subbar").hidden = (v === "home");
   // 🧭 របារខាងក្រោម៖ លាក់ពេលបញ្ចូល
-  const TAB_OF = { home:"home", month:"sum", year:"sum", all:"sum", more:"more", savings:"more", debt:"more", event:"more", bank:"more", search:"more", missing:"more", settings:"settings" };
+  const TAB_OF = { wallets:"more", home:"home", month:"sum", year:"sum", all:"sum", more:"more", savings:"more", debt:"more", event:"more", bank:"more", search:"more", missing:"more", settings:"settings" };
   const showTabs = v !== "add" && v !== "form";
   $("tabbar").hidden = !showTabs;
   document.body.classList.toggle("has-tabs", showTabs);
   document.querySelectorAll("#tabbar [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB_OF[v]));
   if(v === "add") renderQuick();
+  if(v === "wallets") renderWallets();
   document.documentElement.classList.toggle("fit-page", v === "add");
   if(v !== "add") $("subTitle").textContent = v === "form" ? formTitle() : (VIEW_TITLE[v] || "");
 
@@ -2068,17 +2154,19 @@ function renderHome(){
 
   // សល់ពីខែមុន + សល់ខែនេះ = លុយដែលមានពិត (ដល់ចុងខែដែលកំពុងមើល)
   const carry = selMonth < balStart ? 0 : carryBefore(selMonth);
-  $("hCarry").textContent = fmtUSD(carry);
+  const opening = selMonth < balStart ? 0 : openingTotal();   // លុយដើមក្នុងកាបូប
+  $("hCarry").textContent = fmtUSD(opening + carry);
   $("hFrom").textContent = "គិតចាប់ពី" + monthLabel(balStart);
   $("hFromIn").value = balStart;
   $("hFromIn").max = todayStr().slice(0,7);
   // ធំ = លុយនៅសល់សរុប ; តូច = សមតុល្យខែនេះ
-  countUp($("hNet"), carry + net.t);
+  countUp($("hNet"), opening + carry + net.t);
   $("hNetDet").textContent = "";
   $("hHave").textContent = fmtUSD(net.t);
   countUp($("hInc"), inc.t);
   countUp($("hExp"), exp.t);
   renderTips();
+  renderWalletStrip();
 
   $("tSave").textContent = fmtUSD(saveBal(savingsEntries()).t);
   const evs = eventNames();
@@ -2153,7 +2241,8 @@ function renderEntries(container, list, emptyMsg){
     const ev = isEvent(e);
     const label = dk ? dk.label + " " + (e.note || "") : sv ? (e.type === "expense" ? "ដាក់សន្សំ" : "ដកប្រាក់សន្សំ")
       : ev ? (e.item || (e.type === "expense" ? "ចាយ" : "លុយចូល")) : e.category;
-    const subline = ev ? (e.note || "") : [e.note && !dk ? e.note : "", e.party ? "👤 " + e.party : "", e.time ? "🕒 " + e.time : ""].filter(Boolean).join(" · ");
+    const wl = wallets.length > 1 && !sv ? walletLabel(walletOf(e)) : "";
+    const subline = [ev ? (e.note || "") : [e.note && !dk ? e.note : "", e.party ? "👤 " + e.party : "", e.time ? "🕒 " + e.time : ""].filter(Boolean).join(" · "), wl].filter(Boolean).join(" · ");
     let badge = "";
     if(ev && Number(e.depTotal) > 0){
       const st = depositStatus(e);
@@ -2208,7 +2297,7 @@ function openForm(type, cat, entry, presetNote, presetKind){
   const returnTo = (entry && currentView === "form" && form && !form.id)
     ? { type: form.type, cat: form.cat, cur: form.cur, debt: form.debt, date: $("fDate").value,
         chips: form.cat === EVENT_CAT ? [...form.chips] : [] } : null;
-  form = { type, cat, id: entry ? entry.id : null, cur: entry ? (entry.currency === "KHR" ? "KHR" : "USD") : "USD", curManual: !!entry, chips: new Set(presetNote ? [presetNote] : []), items: new Set(), returnTo,
+  form = { type, cat, id: entry ? entry.id : null, cur: entry ? (entry.currency === "KHR" ? "KHR" : "USD") : "USD", curManual: !!entry, wallet: entry ? walletOf(entry) : (lsGet(userKey(LAST_WALLET_KEY)) || "cash"), chips: new Set(presetNote ? [presetNote] : []), items: new Set(), returnTo,
            debt: entry ? entry.debt : (presetKind || null),
            pay: entry && Number(entry.depTotal) > 0 ? "dep" : "full",
            depOf: entry ? (entry.depOf || null) : null };
@@ -2326,6 +2415,19 @@ function renderForm(){
   document.querySelectorAll("#fSaveMode button").forEach(b => b.classList.toggle("on", b.dataset.t === form.type));
   if(currentView === "form") $("subTitle").textContent = formTitle();
   renderWizard();
+  // 👛 កាបូប
+  $("fWalField").hidden = form.cat === SAVE_CAT || wallets.length < 2;
+  if(!form.wallet) form.wallet = "cash";
+  const fw = $("fWal");
+  fw.innerHTML = "";
+  wallets.forEach(w=>{
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (form.wallet === w.id ? " on" : "");
+    c.textContent = w.icon + " " + w.name;
+    c.addEventListener("click", ()=>{ form.wallet = w.id; renderForm(); });
+    fw.appendChild(c);
+  });
 
   // ម៉ឺនុយប្រភេទ (នៅខាងលើ)
   const pick = $("fCatPick");
@@ -2401,13 +2503,18 @@ function qaEval(expr){
 }
 function renderQuick(){
   if(!qa) return;
-  const sv = qa.mode === "save";
+  const sv = qa.mode === "save", xf = qa.mode === "xfer";
   $("view-add").classList.toggle("save", sv);
+  $("view-add").classList.toggle("xfer", xf);
+  $("qXfer").hidden = !xf;
+  if(!qa.wallet) qa.wallet = (wallets.some(w => w.id === lsGet(userKey(LAST_WALLET_KEY))) ? lsGet(userKey(LAST_WALLET_KEY)) : "cash");
+  $("qWal").textContent = walletLabel(qa.wallet);
+  $("qWal").hidden = sv || wallets.length < 2;
   document.querySelectorAll("#qType button").forEach(b=>{
     b.classList.toggle("on", b.dataset.t === qa.type);
     b.textContent = sv ? (b.dataset.t === "expense" ? "🐷 ដាក់សន្សំ" : "📤 ដកចេញ") : (b.dataset.t === "expense" ? "－ ចំណាយ" : "＋ ចំណូល");
   });
-  $("subTitle").textContent = sv ? (qa.type === "expense" ? "ដាក់ប្រាក់សន្សំ" : "ដកប្រាក់សន្សំ") : qa.type === "income" ? "បញ្ចូលចំណូល" : "បញ្ចូលចំណាយ";
+  $("subTitle").textContent = xf ? "⇄ ផ្ទេររវាងកាបូប" : sv ? (qa.type === "expense" ? "ដាក់ប្រាក់សន្សំ" : "ដកប្រាក់សន្សំ") : qa.type === "income" ? "បញ្ចូលចំណូល" : "បញ្ចូលចំណាយ";
   $("qAmtBox").className = "qa-amt " + (sv ? "save-" + qa.type : qa.type);
   const v = qaEval(qa.expr);
   $("qVal").textContent = qa.expr ? (qa.cur === "KHR" ? Math.round(v).toLocaleString("en-US") : v.toLocaleString("en-US", { maximumFractionDigits: 2 })) : "0";
@@ -2420,6 +2527,7 @@ function renderQuick(){
   $("qDateLbl").textContent = qa.date === todayStr() ? "ថ្ងៃនេះ" : qa.date === yStr ? "ម្សិលមិញ" : khDate(qa.date);
   $("qRecur").classList.toggle("on", qa.recur);
   $("qRecur").hidden = qa.mode === "save" && qa.type === "income";
+  if(xf){ $("qAmtBox").className = "qa-amt"; renderXferPick(); $("qChips").innerHTML = ""; $("qFav").innerHTML = ""; return; }
   // ប្រភេទ
   const box = $("qCats");
   box.innerHTML = "";
@@ -2513,6 +2621,11 @@ function autoCur(text){
   return /[.,]/.test(t) || !(v >= 1000) ? "USD" : "KHR";
 }
 $("qDate").addEventListener("change", ()=>{ if($("qDate").value){ qa.date = $("qDate").value; renderQuick(); } });
+$("qWal").addEventListener("click", ()=>{
+  const i = wallets.findIndex(w => w.id === qa.wallet);
+  qa.wallet = wallets[(i + 1) % wallets.length].id;
+  renderQuick();
+});
 $("qRecur").addEventListener("click", ()=>{ qa.recur = !qa.recur; renderQuick(); if(qa.recur) toast("🔁 នឹងបញ្ចូលរៀងរាល់ខែ ថ្ងៃទី " + khNum(+qa.date.slice(8,10))); });
 $("qKeys").addEventListener("click", e=>{
   const b = e.target.closest("button");
@@ -2539,6 +2652,16 @@ $("qNote").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefa
 function saveQuick(){
   const amount = qaEval(qa.expr);
   if(!(amount > 0)){ toast("សូមវាយចំនួនទឹកប្រាក់"); return; }
+  if(qa.mode === "xfer"){
+    if(qa.from === qa.to){ toast("សូមជ្រើសកាបូបពីរផ្សេងគ្នា"); return; }
+    const note = $("qNote").value.trim();
+    transfers.push({ id: "x" + Date.now().toString(36), date: qa.date || todayStr(), from: qa.from, to: qa.to, amount, currency: qa.cur, ...(note ? { note } : {}) });
+    saveWallets(); render(); flashSaved();
+    toast("⇄ បានផ្ទេរ " + fmtAmt(amount, qa.cur) + " · " + walletById(qa.from).name + " → " + walletById(qa.to).name);
+    qa.expr = ""; qa.cur = "USD"; qa.curManual = false; $("qNote").value = "";
+    renderQuick();
+    return;
+  }
   if(qa.mode === "save"){
     const goal = qa.goal || "", date = qa.date || todayStr();
     if(qa.type === "income"){   // ដក → មិនគួរលើសប្រាក់ដែលមាន
@@ -2566,7 +2689,9 @@ function saveQuick(){
   const note = [...qa.chips, typed].filter(Boolean).join(", ");
   const date = qa.date || todayStr();
   if(typed) addNote(qa.cat, typed);
-  entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date, type: qa.type, category: qa.cat, note, amount, currency: qa.cur });
+  entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date, type: qa.type, category: qa.cat, note, amount, currency: qa.cur,
+                 ...(qa.wallet && qa.wallet !== "cash" ? { wallet: qa.wallet } : {}) });
+  lsSet(userKey(LAST_WALLET_KEY), qa.wallet || "cash");
   if(qa.recur){
     recurring.push({ id: "r" + Date.now().toString(36), type: qa.type, cat: qa.cat, note, amount, currency: qa.cur,
                      day: parseInt(date.slice(8,10), 10), last: date.slice(0,7), start: date.slice(0,7), done: [date.slice(0,7)] });
@@ -2748,6 +2873,8 @@ function saveForm(){
   }
 
   const data = { date, type: form.type, category: form.cat, note, amount, currency: form.cur };
+  if(form.cat !== SAVE_CAT){ if(form.wallet && form.wallet !== "cash") data.wallet = form.wallet; else if(form.id) data.wallet = ""; }
+  if(form.wallet) lsSet(userKey(LAST_WALLET_KEY), form.wallet);
   if(isD) data.debt = form.debt;
   if(!$("fDueField").hidden && $("fDue").value) data.due = $("fDue").value; else if(form.id) data.due = "";
   if(!$("fRecurWrap").hidden && $("fRecur").checked && !form.id){
@@ -3764,6 +3891,158 @@ $("msAllQuiet").addEventListener("click", ()=>{
   quietDays.push(...days); saveQuiet(); renderMissing(); renderMissLink(); renderAlerts();
 });
 
+/* ================= 👛 កាបូបលុយ ================= */
+const walletOf = e => (e && wallets.some(w => w.id === e.wallet)) ? e.wallet : "cash";
+const walletById = id => wallets.find(w => w.id === id) || wallets[0];
+const walletLabel = id => { const w = walletById(id); return w.icon + " " + w.name; };
+const saveWallets = () => { lsSet(userKey(WALLETS_KEY), JSON.stringify(wallets)); lsSet(userKey(TRANSFERS_KEY), JSON.stringify(transfers)); pushSettings(); };
+const openingTotal = () => wallets.reduce((t, w) => t + (+((w.open || {}).u) || 0) + (+((w.open || {}).k) || 0) / KHR_RATE, 0);
+// សមតុល្យកាបូប (ដុល្លារ និង រៀល ដាច់ពីគ្នា) — គិតពីខែចាប់ផ្តើម ដល់ ចុងខែ upto (ទទេ = ទាំងអស់)
+function walletBal(id, upto){
+  const from = balStart + "-01", end = upto ? upto + "-31" : "9999";
+  const w = walletById(id);
+  let u = +((w.open || {}).u) || 0, k = +((w.open || {}).k) || 0;
+  cashEntries().forEach(e=>{
+    if(!e.date || e.date < from || e.date > end || walletOf(e) !== id) return;
+    const a = (Number(e.amount) || 0) * (e.type === "income" ? 1 : -1);
+    if(e.currency === "KHR") k += a; else u += a;
+  });
+  transfers.forEach(t=>{
+    if(!t.date || t.date < from || t.date > end) return;
+    const a = Number(t.amount) || 0, isK = t.currency === "KHR";
+    if(t.from === id){ if(isK) k -= a; else u -= a; }
+    if(t.to === id){ if(isK) k += a; else u += a; }
+  });
+  return { u, k, t: u + k / KHR_RATE };
+}
+const wIcon = w => `<span class="wi">${w.icon}</span>`;
+function renderWalletStrip(){
+  const box = $("walStrip");
+  box.innerHTML = "";
+  wallets.forEach(w=>{
+    const b = walletBal(w.id, selMonth), c = document.createElement("button");
+    c.type = "button";
+    c.className = "wal-card";
+    c.innerHTML = `<span class="wn">${wIcon(w)}<span></span></span><span class="wu${b.u < -0.004 ? " neg-v" : ""}">${fmtUSD(b.u)}</span><span class="wk${b.k < -0.5 ? " neg-v" : ""}">${fmtKHR(b.k)}</span>`;
+    c.querySelector(".wn span:last-child").textContent = w.name;
+    c.addEventListener("click", ()=> showView("wallets"));
+    box.appendChild(c);
+  });
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "wal-card xf";
+  x.innerHTML = "<b>⇄</b>ផ្ទេរ";
+  x.addEventListener("click", ()=> openTransfer());
+  box.appendChild(x);
+  const tw = $("tWal");
+  if(tw) tw.textContent = wallets.map(w => w.name).join(" · ");
+}
+let walEdit = null;
+function renderWallets(){
+  let tu = 0, tk = 0;
+  const list = $("wList");
+  list.innerHTML = "";
+  wallets.forEach(w=>{
+    const b = walletBal(w.id);
+    tu += b.u; tk += b.k;
+    const d = document.createElement("div");
+    d.className = "wal-item";
+    const n = entries.filter(e => walletOf(e) === w.id).length;
+    d.innerHTML = `<div class="wh">${wIcon(w)}<span class="wt"><b></b><small>${khNum(n)} ប្រតិបត្តិការ · ≈ ${fmtUSD(b.t)}</small></span><button type="button" aria-label="កែ">✎</button></div>
+      <div class="wv"><div><small>ដុល្លារ</small><b class="${b.u < -0.004 ? "neg-v" : ""}">${fmtUSD(b.u)}</b></div><div><small>រៀល</small><b class="${b.k < -0.5 ? "neg-v" : ""}">${fmtKHR(b.k)}</b></div></div>`;
+    d.querySelector(".wt b").textContent = w.name;
+    d.querySelector(".wh button").addEventListener("click", ()=>{ walEdit = walEdit === w.id ? null : w.id; renderWallets(); });
+    if(walEdit === w.id){
+      const ed = document.createElement("div");
+      ed.className = "wal-edit";
+      ed.innerHTML = `<div class="field" style="margin:0"><label>ឈ្មោះកាបូប</label><input type="text" class="we-name" maxlength="20"></div>
+        <div class="icons">${WALLET_ICONS.map(i => `<button type="button" class="${i === w.icon ? "on" : ""}" data-i="${i}">${i}</button>`).join("")}</div>
+        <div class="r2"><div class="field"><label>លុយដើម $</label><input type="number" step="0.01" inputmode="decimal" class="we-u"></div>
+        <div class="field"><label>លុយដើម ៛</label><input type="number" step="100" inputmode="numeric" class="we-k"></div></div>
+        <div class="r2"><button type="button" class="btn we-save">រក្សាទុក</button>${w.id === "cash" ? "<span></span>" : `<button type="button" class="btn danger we-del">លុបកាបូប</button>`}</div>`;
+      ed.querySelector(".we-name").value = w.name;
+      ed.querySelector(".we-u").value = (w.open && w.open.u) || "";
+      ed.querySelector(".we-k").value = (w.open && w.open.k) || "";
+      let icon = w.icon;
+      ed.querySelectorAll(".icons button").forEach(bt => bt.addEventListener("click", ()=>{ icon = bt.dataset.i; ed.querySelectorAll(".icons button").forEach(x => x.classList.toggle("on", x === bt)); }));
+      ed.querySelector(".we-save").addEventListener("click", ()=>{
+        w.name = ed.querySelector(".we-name").value.trim() || w.name;
+        w.icon = icon;
+        w.open = { u: parseFloat(ed.querySelector(".we-u").value) || 0, k: parseFloat(ed.querySelector(".we-k").value) || 0 };
+        walEdit = null; saveWallets(); render(); toast("បានរក្សាទុក «" + w.name + "»");
+      });
+      const del = ed.querySelector(".we-del");
+      if(del) del.addEventListener("click", ()=>{
+        if(!confirm("លុបកាបូប «" + w.name + "»? ប្រតិបត្តិការរបស់វានឹងទៅ «" + wallets[0].name + "»")) return;
+        entries.forEach(e => { if(e.wallet === w.id) delete e.wallet; });
+        transfers = transfers.filter(t => t.from !== w.id && t.to !== w.id);
+        wallets = wallets.filter(x => x.id !== w.id);
+        walEdit = null; saveWallets(); saveEntries(); render(); toast("បានលុបកាបូប");
+      });
+      d.appendChild(ed);
+    }
+    list.appendChild(d);
+  });
+  countUp($("wTotal"), tu + tk / KHR_RATE);
+  $("wTotU").textContent = fmtUSD(tu);
+  $("wTotK").textContent = fmtKHR(tk);
+  $("wFrom").textContent = monthLabel(balStart);
+  // ប្រវត្តិផ្ទេរ
+  const xl = $("wXList");
+  const xs = transfers.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
+  xl.innerHTML = xs.length ? "" : `<div class="empty">មិនទាន់មានការផ្ទេរ — ចុច «⇄ ផ្ទេរលុយ»</div>`;
+  xs.forEach(t=>{
+    const r = document.createElement("div");
+    r.className = "xf-item";
+    r.innerHTML = `<span class="xt"><span></span><small>${khDate(t.date)}${t.note ? " · " : ""}<i></i></small></span><b>${fmtAmt(t.amount, t.currency)}</b><button type="button" aria-label="លុប">✕</button>`;
+    r.querySelector(".xt span").textContent = walletLabel(t.from) + "  →  " + walletLabel(t.to);
+    r.querySelector("i").textContent = t.note || "";
+    r.querySelector("button").addEventListener("click", ()=>{
+      if(!confirm("លុបការផ្ទេរនេះ?")) return;
+      transfers = transfers.filter(x => x.id !== t.id);
+      saveWallets(); render(); toast("បានលុប");
+    });
+    xl.appendChild(r);
+  });
+}
+$("wAdd").addEventListener("click", ()=>{
+  const n = (prompt("ឈ្មោះកាបូបថ្មី (ឧ. Wing, កាបូបប្រពន្ធ, ATM)") || "").trim();
+  if(!n) return;
+  const id = "w" + Date.now().toString(36);
+  wallets.push({ id, name: n.slice(0, 20), icon: /bank|aba|acleda|wing|ធនាគារ/i.test(n) ? "🏦" : "👛", open: { u: 0, k: 0 } });
+  walEdit = id; saveWallets(); render(); toast("បានបង្កើតកាបូប «" + n + "» — កំណត់លុយដើមបាន");
+});
+$("wXfer").addEventListener("click", ()=> openTransfer());
+// ⇄ ផ្ទេររវាងកាបូប (ប្រើទំព័រម៉ាស៊ីនគិតលេខ)
+function openTransfer(from, to){
+  const ids = wallets.map(w => w.id);
+  from = ids.includes(from) ? from : (ids.includes("aba") ? "aba" : ids[0]);
+  to = ids.includes(to) && to !== from ? to : (ids.find(i => i !== from) || from);
+  qa = { mode: "xfer", type: "expense", cat: "", from, to, cur: "USD", curManual: false, expr: "", chips: new Set(), recur: false,
+         date: selMonth === todayStr().slice(0,7) ? todayStr() : selMonth + "-01" };
+  $("qNote").value = "";
+  showView("add");
+}
+function renderXferPick(){
+  const mk = (box, key) => {
+    box.innerHTML = "";
+    wallets.forEach(w=>{
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = qa[key] === w.id ? "on" : "";
+      b.innerHTML = `<span class="wi">${w.icon}</span><span></span>`;
+      b.querySelector("span:last-child").textContent = w.name;
+      b.addEventListener("click", ()=>{
+        qa[key] = w.id;
+        const other = key === "from" ? "to" : "from";
+        if(qa[other] === w.id) qa[other] = (wallets.find(x => x.id !== w.id) || w).id;
+        renderQuick();
+      });
+      box.appendChild(b);
+    });
+  };
+  mk($("qXFrom"), "from"); mk($("qXTo"), "to");
+}
+
 /* ================= ✨ លេខរាប់ឡើង ================= */
 function countUp(el, to){
   const from = typeof el._v === "number" ? el._v : 0;
@@ -4478,10 +4757,15 @@ async function parsePdfFile(file){
   const docCur = (docText.match(/(?:account\s+currency|រូបិយប័ណ្ណ)\s*:?\s*(USD|KHR)/i) || [])[1];
   const fileCur = /khr|riel/i.test(file.name) ? "KHR" : "";
   learnSelfNames(docText);
+  // ធនាគារនៃ Statement៖ តាម SWIFT / ឈ្មោះក្រុមហ៊ុន (មិនមែនពាក្យក្នុងប្រតិបត្តិការ)
+  const docWallet = /ABAAKHPP|Advanced Bank of Asia/i.test(docText) ? guessWallet("ABA Bank")
+                  : /ACLBKHPP|អេស៊ីលីដា ភីអិលស៊ី|ACLEDA Bank Plc\.?\s*\|/i.test(docText) ? guessWallet("ACLEDA") : "";
   const rows = out.map(r=>{
     const party = findParty(r.text) || r.text.slice(0, 40);
     const cur = /KHR|៛/i.test(r.curStr) ? "KHR" : /USD|\$/i.test(r.curStr) ? "USD" : (fileCur || (docCur || "USD").toUpperCase());
-    return makeRow({ date: r.date, type: r.type, amount: r.amount, currency: cur, party, note: party, ref: findRef(r.text), raw: r.text });
+    const row = makeRow({ date: r.date, type: r.type, amount: r.amount, currency: cur, party, note: party, ref: findRef(r.text), raw: r.text });
+    row.wallet = docWallet || guessWallet(r.text) || "";
+    return row;
   });
   markSelf(rows);
   return rows;
@@ -4596,6 +4880,7 @@ function renderBankRows(){
           <b class="bk-amt ${r.type}">${fmtAmt(r.amount, r.currency)}</b>
           <button type="button" class="bk-cur" aria-label="ប្តូររូបិយប័ណ្ណ">${r.currency === "KHR" ? "៛ រៀល" : "$ ដុល្លារ"}</button>
         </div>
+        <div class="bk-meta bk-wal"><label>👛<select class="bk-wsel">${wallets.map(w => `<option value="${w.id}"${w.id === (r.wallet || "cash") ? " selected" : ""}>${esc(w.icon + " " + w.name)}</option>`).join("")}</select></label></div>
         <div class="bk-meta">
           <label>📅<input type="date" class="bk-date" value="${r.date}"></label>
           <label>🕒<input type="time" class="bk-time" value="${r.time || ""}"></label>
@@ -4614,6 +4899,7 @@ function renderBankRows(){
     d.querySelector(".bk-party input").addEventListener("input", ev=>{ r.party = ev.target.value; });
     d.querySelector(".bk-memo").addEventListener("input", ev=>{ r.note = ev.target.value; });
     d.querySelector(".bk-cur").addEventListener("click", ()=>{ r.currency = r.currency === "KHR" ? "USD" : "KHR"; renderBankRows(); });
+    d.querySelector(".bk-wsel").addEventListener("change", ev=>{ r.wallet = ev.target.value; });
     const strip = d.querySelector(".bk-cats"), nc = d.querySelector(".bk-newcat"), ni = nc.querySelector("input");
     strip.querySelectorAll(".bk-c[data-c]").forEach(b => b.addEventListener("click", ()=>{
       r.cat = b.dataset.c;
@@ -4642,8 +4928,18 @@ function renderBankRows(){
   });
 }
 let bankSource = "";
+// រកកាបូបតាមឈ្មោះធនាគារក្នុងអត្ថបទ
+function guessWallet(text){
+  const t = String(text || "");
+  const by = re => (wallets.find(w => re.test(w.name)) || {}).id;
+  if(/acleda|អេស៊ីលីដា/i.test(t)) return by(/acleda|អេស៊ីលីដា/i) || "cash";
+  if(/\baba\b|ababank|ABA Bank/i.test(t)) return by(/\baba\b/i) || "cash";
+  return "";
+}
 function setBankRows(rows, emptyMsg, source){
   bankRows = rows || [];
+  const docW = guessWallet(source || "");
+  bankRows.forEach(r => { if(!r.wallet) r.wallet = guessWallet(r.raw || "") || docW || "cash"; });
   bankSource = source || "";
   renderBankRows();
   if(!bankRows.length) $("bkList").innerHTML = `<div class="empty">${emptyMsg}</div>`;
@@ -4804,7 +5100,7 @@ $("bkImport").addEventListener("click", ()=>{
   saveBankImports();
   pick.forEach((r, i)=>{
     entries.push({ id: Date.now().toString(36) + i + Math.random().toString(36).slice(2,6), date: r.date, type: r.type,
-      category: r.cat, note: (r.note || "").trim(), amount: r.amount, currency: r.currency, bankRef: r.ref, bankBatch: batch,
+      category: r.cat, note: (r.note || "").trim(), amount: r.amount, currency: r.currency, bankRef: r.ref, bankBatch: batch, ...(r.wallet && r.wallet !== "cash" ? { wallet: r.wallet } : {}),
       ...(r.party && r.party.trim() ? { party: r.party.trim() } : {}), ...(r.time ? { time: r.time } : {}) });
     if(r.party) bankRules[r.type + "|" + r.party.toLowerCase()] = r.cat;   // ចងចាំប្រភេទសម្រាប់លើកក្រោយ
   });
@@ -4846,6 +5142,7 @@ function render(){
   if(currentView === "search") renderSearch();
   if(currentView === "missing") renderMissing();
   if(currentView === "add") renderQuick();
+  if(currentView === "wallets") renderWallets();
 }
 
 /* ពង្រីកទំហំទាំងមូល តាមទទឹងអេក្រង់ — អេក្រង់ធំ = អក្សរធំ */
