@@ -149,6 +149,7 @@
   .wal-item .wh .wt b{display:block;font-size:16px;}
   .wal-item .wh .wt small{color:var(--soft);font-size:12.5px;}
   .wal-item .wh button{border:none;background:var(--line-soft);color:var(--soft);width:36px;height:36px;border-radius:11px;font-size:15px;}
+  .wal-item .wsum{font-size:18px;font-weight:700;margin-left:auto;white-space:nowrap;}
   .wal-item .wv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
   .wal-item .wv div{background:var(--bg);border-radius:12px;padding:8px 10px;}
   .wal-item .wv small{display:block;font-size:11.5px;color:var(--soft);}
@@ -1320,7 +1321,6 @@
       <div class="hero wal-hero">
         <div class="lbl">លុយក្នុងកាបូបទាំងអស់</div>
         <div class="big" id="wTotal">$0</div>
-        <div class="wal-cur"><span id="wTotU">$0</span><span id="wTotK">0៛</span></div>
       </div>
       <div class="share-row" style="grid-template-columns:1fr 1fr">
         <button type="button" class="btn" id="wXfer">⇄ ផ្ទេរលុយ</button>
@@ -1611,7 +1611,7 @@ function signedSum(list){
   return { u, k, t: u + k / KHR_RATE };
 }
 // "($X + Y៛)" — បង្ហាញតែពេលមានលុយរៀល
-const detail = s => s.k ? "(" + fmtUSD(s.u) + " + " + fmtKHR(s.k) + ")" : "";
+const detail = s => "";   // លែងបង្ហាញ $ + ៛ ដាច់ពីគ្នា — បង្ហាញតែសរុបជាដុល្លារ
 const inMonth = (e, ym) => e.date && e.date.slice(0,7) === ym;
 
 /* ប្រាក់សន្សំ ទុកដាច់ដោយឡែក — មិនគិតក្នុងចំណូល/ចំណាយ/សមតុល្យ
@@ -2235,7 +2235,7 @@ function renderEntries(container, list, emptyMsg){
       container.appendChild(h);
     }
     const cs = catStyle(e.category);
-    const conv = e.currency === "KHR" ? `<small>${fmtUSD((Number(e.amount)||0) / KHR_RATE)}</small>` : "";
+    const conv = "";   // លែងបង្ហាញ ៛ ($) ទាំងពីរ
     const sv = isSave(e);
     const dk = isDebt(e) ? DEBT_KIND[e.debt] : null;
     const ev = isEvent(e);
@@ -3057,7 +3057,7 @@ function renderBreakdown(container, list, type, openSet, periodLabel, onNote){
             const it = document.createElement("button");
             it.type = "button";
             it.className = "note-entry";
-            const conv = e.currency === "KHR" ? ` <small>(${fmtUSD((Number(e.amount)||0) / KHR_RATE)})</small>` : "";
+            const conv = "";
             it.innerHTML = `<span class="nd">${khDate(e.date)}</span><span class="nv">${fmtAmt(e.amount, e.currency)}${conv}</span><span class="ne">✎</span>`;
             it.addEventListener("click", ()=> openForm(e.type, e.category, e));
             g.appendChild(it);
@@ -3923,7 +3923,7 @@ function renderWalletStrip(){
     const b = walletBal(w.id, selMonth), c = document.createElement("button");
     c.type = "button";
     c.className = "wal-card";
-    c.innerHTML = `<span class="wn">${wIcon(w)}<span></span></span><span class="wu${b.u < -0.004 ? " neg-v" : ""}">${fmtUSD(b.u)}</span><span class="wk${b.k < -0.5 ? " neg-v" : ""}">${fmtKHR(b.k)}</span>`;
+    c.innerHTML = `<span class="wn">${wIcon(w)}<span></span></span><span class="wu${b.t < -0.004 ? " neg-v" : ""}">${fmtUSD(b.t)}</span>`;
     c.querySelector(".wn span:last-child").textContent = w.name;
     c.addEventListener("click", ()=> showView("wallets"));
     box.appendChild(c);
@@ -3947,8 +3947,7 @@ function renderWallets(){
     const d = document.createElement("div");
     d.className = "wal-item";
     const n = entries.filter(e => walletOf(e) === w.id).length;
-    d.innerHTML = `<div class="wh">${wIcon(w)}<span class="wt"><b></b><small>${khNum(n)} ប្រតិបត្តិការ · ≈ ${fmtUSD(b.t)}</small></span><button type="button" aria-label="កែ">✎</button></div>
-      <div class="wv"><div><small>ដុល្លារ</small><b class="${b.u < -0.004 ? "neg-v" : ""}">${fmtUSD(b.u)}</b></div><div><small>រៀល</small><b class="${b.k < -0.5 ? "neg-v" : ""}">${fmtKHR(b.k)}</b></div></div>`;
+    d.innerHTML = `<div class="wh">${wIcon(w)}<span class="wt"><b></b><small>${khNum(n)} ប្រតិបត្តិការ</small></span><span class="wsum${b.t < -0.004 ? " neg-v" : ""}">${fmtUSD(b.t)}</span><button type="button" aria-label="កែ">✎</button></div>`;
     d.querySelector(".wt b").textContent = w.name;
     d.querySelector(".wh button").addEventListener("click", ()=>{ walEdit = walEdit === w.id ? null : w.id; renderWallets(); });
     if(walEdit === w.id){
@@ -3983,8 +3982,6 @@ function renderWallets(){
     list.appendChild(d);
   });
   countUp($("wTotal"), tu + tk / KHR_RATE);
-  $("wTotU").textContent = fmtUSD(tu);
-  $("wTotK").textContent = fmtKHR(tk);
   $("wFrom").textContent = monthLabel(balStart);
   // ប្រវត្តិផ្ទេរ
   const xl = $("wXList");
