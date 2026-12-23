@@ -531,6 +531,10 @@
   .swipe .sw-del{position:absolute;right:0;top:0;bottom:0;width:88px;border:none;background:var(--exp);color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
   .swipe .sw-del span{font-size:12.5px;font-weight:700;}
   .swipe:not(.open):not(.drag) .sw-del{visibility:hidden;}
+  .swipe .sw-rep{position:absolute;left:0;top:0;bottom:0;width:120px;background:var(--green);color:#fff;font-size:20px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.6;transition:opacity .15s;}
+  .swipe .sw-rep span{font-size:12px;font-weight:700;}
+  .swipe.rep .sw-rep{display:flex;} .swipe.rep .sw-del{visibility:hidden;}
+  .swipe.rep-go .sw-rep{opacity:1;}
   .day .neg{color:var(--exp);} .day .pos{color:var(--inc);}
   .acts button{border:none;background:none;color:var(--faint);font-size:16px;padding:4px 7px;line-height:1.1;}
   .acts button:active{color:var(--ink);}
@@ -732,6 +736,10 @@
     transition:opacity .22s, translate .22s;white-space:nowrap;
   }
   .toast.show{opacity:1;translate:-50% 0;}
+  .toast{max-width:calc(100vw - 24px);}
+  .toast .ms{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .toast.has-undo{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;}
+  .toast .undo-btn{border:none;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 13px;font-family:var(--font);font-size:14px;font-weight:700;white-space:nowrap;}
   body.has-tabs .toast{bottom:calc(92px + env(safe-area-inset-bottom));}
 
   /* views */
@@ -2094,7 +2102,7 @@ $("hNext").addEventListener("click", ()=>{ selMonth = shiftMonth(selMonth, 1); r
 
 /* ================= បញ្ជីប្រតិបត្តិការ ================= */
 let swOpen = null;
-function attachSwipe(sw, row, onTap){
+function attachSwipe(sw, row, onTap, onRepeat){
   let x0 = 0, y0 = 0, dx = 0, mode = "", base = 0;
   const W = 88;
   const set = (x, anim) => { row.style.transition = anim ? "transform .2s" : "none"; row.style.transform = x ? `translateX(${x}px)` : ""; };
@@ -2109,13 +2117,17 @@ function attachSwipe(sw, row, onTap){
     const mx = ev.clientX - x0, my = ev.clientY - y0;
     if(mode === "?"){ if(Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)){ mode = "h"; try{ row.setPointerCapture(ev.pointerId); }catch(e){} } else if(Math.abs(my) > 8){ mode = ""; return; } else return; }
     sw.classList.add("drag");
-    dx = Math.max(-W * 1.3, Math.min(0, base + mx));
+    dx = Math.max(-W * 1.3, Math.min(onRepeat && base === 0 ? W * 1.4 : 0, base + mx));
+    sw.classList.toggle("rep", dx > 0);
+    sw.classList.toggle("rep-go", dx > W * 0.9);
     set(dx);
   });
   const end = ()=>{
     if(mode === "h"){
-      if(dx < -W / 2){ set(-W, true); sw.classList.add("open"); swOpen = close; }
+      if(dx > W * 0.9 && onRepeat){ close(); onRepeat(); }
+      else if(dx < -W / 2){ set(-W, true); sw.classList.add("open"); swOpen = close; }
       else close();
+      sw.classList.remove("rep", "rep-go");
       setTimeout(()=> sw.classList.remove("drag"), 220);
     } else if(mode === "?"){
       if(sw.classList.contains("open")) close(); else onTap();
@@ -2171,21 +2183,32 @@ function renderEntries(container, list, emptyMsg){
       <span class="acts"><button type="button" aria-label="កែប្រែ">✎</button><button type="button" aria-label="លុប">✕</button></span>`;
     const [editB, delB] = row.querySelectorAll(".acts button");
     const doDel = ()=>{
-      if(!confirm("លុបប្រតិបត្តិការនេះ?")) return;
-      entries = entries.filter(x => x.id !== e.id);
+      const idx = entries.findIndex(x => x.id === e.id);
+      if(idx < 0) return;
+      const [gone] = entries.splice(idx, 1);
       saveEntries();
       render();
-      toast("បានលុប");
+      toast("🗑️ បានលុប " + fmtAmt(e.amount, e.currency), ()=> undoDelete(gone, idx));
+    };
+    // ⇢ កត់ម្តងទៀត (ថ្ងៃនេះ) — សម្រាប់ចំណូល/ចំណាយធម្មតា និងសន្សំ
+    const canRepeat = !isDebt(e) && !isEvent(e);
+    const doRepeat = ()=>{
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+      const copy = { id, date: todayStr(), type: e.type, category: e.category, note: e.note || "", amount: e.amount, currency: e.currency };
+      entries.push(copy);
+      selMonth = copy.date.slice(0,7);
+      saveEntries(); render();
+      toast("↻ កត់ម្តងទៀត " + fmtAmt(e.amount, e.currency), ()=> undoAdd(id));
     };
     editB.addEventListener("click", ev2 => { ev2.stopPropagation(); openForm(e.type, e.category, e); });
     delB.addEventListener("click", ev2 => { ev2.stopPropagation(); doDel(); });
     // ចុច = កែ ; អូសទៅឆ្វេង = បង្ហាញប៊ូតុងលុប
     const sw = document.createElement("div");
     sw.className = "swipe";
-    sw.innerHTML = `<button type="button" class="sw-del">🗑️<span>លុប</span></button>`;
+    sw.innerHTML = `<span class="sw-rep">↻<span>កត់ម្តងទៀត</span></span><button type="button" class="sw-del">🗑️<span>លុប</span></button>`;
     sw.querySelector(".sw-del").addEventListener("click", doDel);
     sw.appendChild(row);
-    attachSwipe(sw, row, ()=> openForm(e.type, e.category, e));
+    attachSwipe(sw, row, ()=> openForm(e.type, e.category, e), canRepeat ? doRepeat : null);
     container.appendChild(sw);
   });
 }
@@ -2545,7 +2568,8 @@ function saveQuick(){
       const have = saveBal(savingsEntries().filter(e => (e.note || "").trim() === goal)).t;
       if(toUSDv(amount, qa.cur) > have + 0.004 && !confirm("ដកលើស ប្រាក់សន្សំដែលមាន (" + fmtUSD(have) + ")។ បន្តទៀត?")) return;
     }
-    entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date, type: qa.type, category: SAVE_CAT, note: goal, amount, currency: qa.cur });
+    const sid = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+    entries.push({ id: sid, date, type: qa.type, category: SAVE_CAT, note: goal, amount, currency: qa.cur });
     if(qa.recur && qa.type === "expense"){
       recurring.push({ id: "r" + Date.now().toString(36), type: "expense", cat: SAVE_CAT, note: goal, amount, currency: qa.cur,
                        day: parseInt(date.slice(8,10), 10), last: date.slice(0,7), start: date.slice(0,7), done: [date.slice(0,7)] });
@@ -2556,7 +2580,7 @@ function saveQuick(){
     render();
     const bal = saveBal(savingsEntries().filter(e => (e.note || "").trim() === goal)).t;
     flashSaved();
-    toast((qa.type === "expense" ? "🐷 បានដាក់សន្សំ " : "📤 បានដក ") + fmtAmt(amount, qa.cur) + " · " + (goal || "សន្សំ") + " មាន " + fmtUSD(bal));
+    toast((qa.type === "expense" ? "🐷 បានដាក់សន្សំ " : "📤 បានដក ") + fmtAmt(amount, qa.cur) + " · " + (goal || "សន្សំ") + " មាន " + fmtUSD(bal), ()=> undoAdd(sid));
     qa.expr = ""; qa.recur = false; qa.cur = "USD"; qa.curManual = false;
     renderQuick();
     return;
@@ -2566,9 +2590,12 @@ function saveQuick(){
   const note = [...qa.chips, typed].filter(Boolean).join(", ");
   const date = qa.date || todayStr();
   if(typed) addNote(qa.cat, typed);
-  entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), date, type: qa.type, category: qa.cat, note, amount, currency: qa.cur });
+  const newId = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  let newRec = null;
+  entries.push({ id: newId, date, type: qa.type, category: qa.cat, note, amount, currency: qa.cur });
   if(qa.recur){
-    recurring.push({ id: "r" + Date.now().toString(36), type: qa.type, cat: qa.cat, note, amount, currency: qa.cur,
+    newRec = "r" + Date.now().toString(36);
+    recurring.push({ id: newRec, type: qa.type, cat: qa.cat, note, amount, currency: qa.cur,
                      day: parseInt(date.slice(8,10), 10), last: date.slice(0,7), start: date.slice(0,7), done: [date.slice(0,7)] });
     saveRecurring();
   }
@@ -2579,7 +2606,7 @@ function saveQuick(){
   render();
   const dayList = entries.filter(e => e.date === date && e.type === qa.type && !isSave(e) && !isDebt(e) && !isEvent(e));
   flashSaved();
-  toast("✅ " + fmtAmt(amount, qa.cur) + " · " + (date === todayStr() ? "ថ្ងៃនេះ" : khDate(date)) + (qa.type === "income" ? " ចំណូល " : " ចាយ ") + fmtUSD(sumOf(dayList).t));
+  toast("✅ " + fmtAmt(amount, qa.cur) + " · " + (date === todayStr() ? "ថ្ងៃនេះ" : khDate(date)) + (qa.type === "income" ? " ចំណូល " : " ចាយ ") + fmtUSD(sumOf(dayList).t), ()=> undoAdd(newId, newRec ? [newRec] : []));
   qa.expr = ""; qa.chips = new Set(); qa.recur = false; qa.cur = "USD"; qa.curManual = false;
   $("qNote").value = "";
   renderQuick();
@@ -4820,12 +4847,33 @@ $("bkImport").addEventListener("click", ()=>{
 
 /* ================= ផ្សេងៗ ================= */
 let toastTimer = null;
-function toast(msg){
+function toast(msg, undo){
   const t = $("toast");
-  t.textContent = msg;
+  t.innerHTML = `<span class="ms"></span>`;
+  t.firstChild.textContent = msg;
+  t.classList.toggle("has-undo", !!undo);
+  if(undo){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "undo-btn";
+    b.textContent = "↶ មិនធ្វើវិញ";
+    b.addEventListener("click", ()=>{ clearTimeout(toastTimer); t.classList.remove("show"); undo(); });
+    t.appendChild(b);
+  }
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=> t.classList.remove("show"), 1800);
+  toastTimer = setTimeout(()=> t.classList.remove("show"), undo ? 5000 : 1800);
+}
+// ↶ មិនធ្វើវិញ — លុបប្រតិបត្តិការដែលទើបបញ្ចូល ឬ ដាក់ប្រតិបត្តិការដែលទើបលុបត្រឡប់វិញ
+function undoAdd(ids, recurIds){
+  const set = new Set([].concat(ids));
+  entries = entries.filter(e => !set.has(e.id));
+  if(recurIds && recurIds.length){ const r = new Set(recurIds); recurring = recurring.filter(x => !r.has(x.id)); saveRecurring(); }
+  saveEntries(); render(); toast("↶ បានដកចេញវិញ");
+}
+function undoDelete(e, idx){
+  entries.splice(Math.min(idx, entries.length), 0, e);
+  saveEntries(); render(); toast("↶ បានដាក់ត្រឡប់វិញ");
 }
 
 function render(){
