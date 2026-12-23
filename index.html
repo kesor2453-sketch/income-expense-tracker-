@@ -737,8 +737,6 @@
   }
   .toast.show{opacity:1;translate:-50% 0;}
   .toast{max-width:calc(100vw - 24px);}
-  .tg-state{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;}
-  .tg-state.ok{background:var(--inc-bg);color:var(--inc);} .tg-state.bad,.tg-state.err{background:var(--exp-bg);color:var(--exp);}
   .toast .ms{overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .toast.has-undo{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;}
   .toast .undo-btn{border:none;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 13px;font-family:var(--font);font-size:14px;font-weight:700;white-space:nowrap;}
@@ -1368,17 +1366,6 @@
         </div>
       </div>
 
-      <div class="card" id="tgCard">
-        <div class="card-h"><span>🤖 កត់តាម Telegram</span><span class="tg-state" id="tgState"></span></div>
-        <div class="mini-label" style="margin:-4px 2px 10px">ផ្ញើ «កាហ្វេ 6000» ទៅ bot របស់អ្នក → ចូលកម្មវិធីដោយខ្លួនឯង។ ម៉ោង ៩ យប់ bot រំលឹកឲ្យកត់។</div>
-        <div class="field"><label for="tgUrl">🔗 តំណ (bot ផ្ញើមកពេល /start)</label><input type="url" id="tgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
-        <div class="field"><label for="tgKey">🔑 លេខកូដ</label><input type="text" id="tgKey" inputmode="numeric" maxlength="6" placeholder="ឧ. 482193" autocomplete="off"></div>
-        <div class="share-row" style="grid-template-columns:2fr 1fr">
-          <button type="button" class="btn" id="tgLink">🔗 ភ្ជាប់</button>
-          <button type="button" class="btn ghost" id="tgOff">ផ្តាច់</button>
-        </div>
-      </div>
-
       <div class="card" id="budgetCard">
         <button type="button" class="fold-head" id="bFold">
           <span>💰 ថវិកាប្រចាំខែ (តាមប្រភេទ)</span><span class="fold-tg" id="bFoldTg">បង្ហាញ ▸</span>
@@ -1657,7 +1644,7 @@ function pushSettings(){
     try{
       await apiCall("saveSettings", { username: currentUser.username, token: currentUser.token,
         settings: { cats: userCats, notes: customNotes, hidden: hiddenNotes, goals: goalTargets, rate: KHR_RATE,
-                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports, balFrom: balStartUser, tg: tg || {} } });
+                    budgets, recurring, bankRules, quiet: quietDays, imports: bankImports, balFrom: balStartUser } });
     }catch(e){ console.error("saveSettings failed", e); }
   }, 600);
 }
@@ -1675,7 +1662,6 @@ function applyServerSettings(st){
   if(st.bankRules) lsSet(userKey(BANK_RULES_KEY), JSON.stringify(st.bankRules));
   if(Array.isArray(st.quiet)) lsSet(userKey(QUIET_KEY), JSON.stringify(st.quiet));
   if(Array.isArray(st.imports)) lsSet(userKey(BANK_IMPORTS_KEY), JSON.stringify(st.imports));
-  if(st.tg && typeof st.tg === "object") lsSet(userKey(TG_KEY), JSON.stringify(st.tg));
   if(typeof st.balFrom === "string") lsSet(userKey(BAL_START_KEY), /^\d{4}-\d{2}$/.test(st.balFrom) ? st.balFrom : "");
 }
 const ucat = type => (userCats[type] = userCats[type] || { added: [], hidden: [] });
@@ -1719,8 +1705,6 @@ function refreshBalStart(){
 // សល់ពីខែមុន = ចំណូល − ចំណាយ ចាប់ពី balStart ដល់មុនខែ ym
 const carryBefore = ym => signedSum(cashEntries().filter(e => e.date && e.date.slice(0,7) >= balStart && e.date.slice(0,7) < ym)).t;
 const BANK_IMPORTS_KEY = "tracker_bank_imports_v1";   // ប្រវត្តិការបញ្ចូលពីធនាគារ
-const TG_KEY = "tracker_tg_v1";                       // 🤖 Telegram bot {url, key}
-let tg = null;
 let bankImports = [];
 const QUIET_KEY = "tracker_quiet_v1";
 const MISS_HIDE_KEY = "tracker_miss_hidden_v1";   // ខែដែលបានលាក់ការរំលឹកលើទំព័រដើម
@@ -1750,13 +1734,11 @@ function loadUserNotes(){
   if(!Array.isArray(quietDays)) quietDays = [];
   try { bankImports = JSON.parse(lsGet(userKey(BANK_IMPORTS_KEY)) || "[]") || []; } catch(e){ bankImports = []; }
   if(!Array.isArray(bankImports)) bankImports = [];
-  const tgs = readJSON(userKey(TG_KEY));
-  tg = tgs.url && tgs.key ? { url: tgs.url, key: tgs.key } : null;
   balStartUser = /^\d{4}-\d{2}$/.test(lsGet(userKey(BAL_START_KEY)) || "") ? lsGet(userKey(BAL_START_KEY)) : "";
 }
 // ពេលប្តូរឈ្មោះ → យកចំណាំទៅជាមួយ
 function moveUserNotes(oldName, newName){
-  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1", "tracker_bank_imports_v1", "tracker_bal_start_v1", "tracker_tg_v1"].forEach(base=>{
+  [CUSTOM_NOTES_KEY, HIDDEN_NOTES_KEY, GOAL_TARGET_KEY, CATS_KEY, BUDGET_KEY, RECUR_KEY, CACHE_KEY, PENDING_KEY, BANK_RULES_KEY, QUIET_KEY, MISS_HIDE_KEY, "tracker_self_names_v1", "tracker_bank_imports_v1", "tracker_bal_start_v1"].forEach(base=>{
     const v = lsGet(base + "__" + oldName);
     if(v !== null){ lsSet(base + "__" + newName, v); lsDel(base + "__" + oldName); }
   });
@@ -2029,8 +2011,6 @@ function showApp(){
   render();
   const h = location.hash.slice(1);
   showView(h && h !== "form" ? h : "home", false);
-  renderTg();
-  tgPull();
 }
 
 /* ================= ប្តូរទំព័រ ================= */
@@ -3811,89 +3791,6 @@ $("msAllQuiet").addEventListener("click", ()=>{
   quietDays.push(...days); saveQuiet(); renderMissing(); renderMissLink(); renderAlerts();
 });
 
-/* ================= 🤖 Telegram bot ================= */
-async function tgCall(action, extra, conf){
-  const c = conf || tg;
-  const r = await fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(Object.assign({ action, key: c.key }, extra || {})) });
-  return r.json();
-}
-function tgCfg(){
-  const cfg = { expense: {}, income: {}, rate: KHR_RATE, learn: { expense: {}, income: {} } };
-  ["expense", "income"].forEach(t => catsFor(t).forEach(c => { cfg[t][c] = notesFor(c).slice(0, 30); }));
-  entries.filter(e => e.note && !isSave(e) && !isDebt(e) && !isEvent(e)).slice(-400)
-    .forEach(e => { e.note.split(/,\s*/).forEach(n => { n = n.trim().toLowerCase(); if(n && n.length <= 30) cfg.learn[e.type === "income" ? "income" : "expense"][n] = e.category; }); });
-  return cfg;
-}
-function tgSum(){
-  const d = todayStr(), ym = d.slice(0,7), fl = flowEntries();
-  const td = fl.filter(e => e.date === d), m = fl.filter(e => inMonth(e, ym));
-  return { date: d, exp: sumOf(td.filter(e => e.type === "expense")).t, inc: sumOf(td.filter(e => e.type === "income")).t,
-           month: { exp: sumOf(m.filter(e => e.type === "expense")).t, net: signedSum(cashEntries().filter(e => inMonth(e, ym))).t } };
-}
-let tgSyncT = null;
-function tgPushSoon(){
-  if(!tg || !currentUser) return;
-  clearTimeout(tgSyncT);
-  tgSyncT = setTimeout(()=> tgCall("sync", { cfg: tgCfg(), sum: tgSum() }).catch(()=>{}), 4000);
-}
-function setTgState(st){
-  const el = $("tgState");
-  el.className = "tg-state " + (st || "");
-  el.textContent = st === "ok" ? "✓ បានភ្ជាប់" : st === "bad" ? "លេខកូដខុស" : st === "err" ? "ភ្ជាប់មិនបាន" : "";
-}
-function renderTg(){
-  $("tgUrl").value = tg ? tg.url : "";
-  $("tgKey").value = tg ? tg.key : "";
-  $("tgOff").hidden = !tg;
-  if(!tg) setTgState("");
-}
-let tgBusy = false;
-async function tgPull(){
-  if(!tg || tgBusy || !currentUser || navigator.onLine === false) return;
-  tgBusy = true;
-  try{
-    const r = await tgCall("pull");
-    if(!r.ok){ setTgState(r.code === "BAD_KEY" ? "bad" : "err"); return; }
-    setTgState("ok");
-    const items = (r.items || []).filter(x => x && x.id);
-    if(!items.length) return;
-    const have = new Set(entries.map(e => e.tgId).filter(Boolean));
-    let n = 0;
-    items.forEach(x=>{
-      if(have.has(x.id)) return;
-      const type = x.type === "income" ? "income" : "expense";
-      entries.push({ id: "t" + x.id, date: x.date || todayStr(), type, category: x.category || catsFor(type)[0],
-                     note: x.note || "", amount: Number(x.amount) || 0, currency: x.currency === "KHR" ? "KHR" : "USD", tgId: x.id });
-      n++;
-    });
-    if(n){ saveEntries(); render(); toast("🤖 បានកត់ពី Telegram " + khNum(n) + " ប្រតិបត្តិការ"); }
-    await tgCall("ack", { ids: items.map(x => x.id) });
-  }catch(e){ setTgState("err"); }
-  finally{ tgBusy = false; }
-}
-setInterval(()=>{ if(!document.hidden) tgPull(); }, 60000);
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) tgPull(); });
-$("tgLink").addEventListener("click", ()=> busy($("tgLink"), async ()=>{
-  const url = $("tgUrl").value.trim(), key = $("tgKey").value.trim();
-  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url)){ toast("តំណមិនត្រឹមត្រូវ — ចម្លងពីសារ bot"); return; }
-  if(!/^\d{6}$/.test(key)){ toast("លេខកូដ ៦ ខ្ទង់"); return; }
-  const conf = { url, key };
-  try{
-    const r = await tgCall("sync", { cfg: tgCfg(), sum: tgSum() }, conf);
-    if(!r.ok){ setTgState(r.code === "BAD_KEY" ? "bad" : "err"); toast(r.code === "BAD_KEY" ? "លេខកូដខុស" : "ភ្ជាប់មិនបាន"); return; }
-    tg = conf;
-    lsSet(userKey(TG_KEY), JSON.stringify(tg)); pushSettings();
-    renderTg(); setTgState("ok");
-    toast("🤖 បានភ្ជាប់ Telegram — សាកផ្ញើ «កាហ្វេ 6000» ទៅ bot");
-    tgPull();
-  }catch(e){ setTgState("err"); toast("ភ្ជាប់មិនបាន — ពិនិត្យតំណ"); }
-}));
-$("tgOff").addEventListener("click", ()=>{
-  if(!confirm("ផ្តាច់ Telegram ពីកម្មវិធីនេះ?")) return;
-  tg = null; lsSet(userKey(TG_KEY), "{}"); pushSettings(); renderTg(); toast("បានផ្តាច់");
-});
-
 /* ================= ✨ លេខរាប់ឡើង ================= */
 function countUp(el, to){
   const from = typeof el._v === "number" ? el._v : 0;
@@ -4981,7 +4878,6 @@ function undoDelete(e, idx){
 
 function render(){
   refreshBalStart();
-  tgPushSoon();
   if(dedupeRecurEntries()) saveEntries();   // 🔁 ស្ទួន → រក្សាតែ ១
   cacheEntries();
   renderHome();
