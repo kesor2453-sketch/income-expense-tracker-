@@ -534,6 +534,7 @@
   .swipe .sw-del span{font-size:12.5px;font-weight:700;}
   .swipe:not(.open):not(.drag) .sw-del{visibility:hidden;}
   .day .neg{color:var(--exp);} .day .pos{color:var(--inc);}
+  .day span:last-child{font-size:15.5px;font-weight:800;white-space:nowrap;}
   .acts button{border:none;background:none;color:var(--faint);font-size:16px;padding:4px 7px;line-height:1.1;}
   .acts button:active{color:var(--ink);}
 
@@ -1524,6 +1525,8 @@ function fmtKHR(n){
   return (n < 0 ? "-" : "") + Math.abs(Math.round(n)).toLocaleString("en-US") + "៛";
 }
 const fmtAmt = (n, cur) => cur === "KHR" ? fmtKHR(n) : fmtUSD(n);
+// រូបិយប័ណ្ណម្ខាងទៀត (៛ → $ , $ → ៛ បង្គត់ ១០០)
+const otherCur = (n, cur) => cur === "KHR" ? fmtUSD((Number(n) || 0) / KHR_RATE) : fmtKHR(Math.round((Number(n) || 0) * KHR_RATE / 100) * 100);
 
 // សរុប ៖ u = ដុល្លារ, k = រៀល, t = សរុបជាដុល្លារ
 function sumOf(list){
@@ -2153,7 +2156,8 @@ function renderEntries(container, list, emptyMsg){
       container.appendChild(h);
     }
     const cs = catStyle(e.category);
-    const conv = "";   // លែងបង្ហាញ ៛ ($) ទាំងពីរ
+    // ពីក្រោម៖ បញ្ចូលជារៀល → បង្ហាញដុល្លារ ; បញ្ចូលជាដុល្លារ → បង្ហាញរៀល
+    const conv = `<small class="a2">${otherCur(e.amount, e.currency)}</small>`;
     const sv = isSave(e);
     const dk = isDebt(e) ? DEBT_KIND[e.debt] : null;
     const ev = isEvent(e);
@@ -2936,7 +2940,7 @@ function renderBreakdown(container, list, type, openSet, periodLabel, onNote){
             const it = document.createElement("button");
             it.type = "button";
             it.className = "note-entry";
-            const conv = "";
+            const conv = ` <small>(${otherCur(e.amount, e.currency)})</small>`;
             it.innerHTML = `<span class="nd">${khDate(e.date)}</span><span class="nv">${fmtAmt(e.amount, e.currency)}${conv}</span><span class="ne">✎</span>`;
             it.addEventListener("click", ()=> openForm(e.type, e.category, e));
             g.appendChild(it);
