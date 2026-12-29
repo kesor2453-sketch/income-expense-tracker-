@@ -214,6 +214,8 @@
   .hbox{background:rgba(255,255,255,0.12);border-radius:16px;padding:11px 13px;min-width:0;}
   .hbox .l{font-size:14px;opacity:.85;}
   .hbox .v{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hbox .vk{font-size:13px;font-weight:600;opacity:.78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #hNetDet{font-size:16px;font-weight:600;opacity:.82;margin-top:-2px;}
   .hboxes.three .v{font-size:15px;}
   .hfoot{
     display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;
@@ -897,8 +899,8 @@
         <div class="big" id="hNet">$0</div>
         <div class="det" id="hNetDet"></div>
         <div class="hboxes">
-          <div class="hbox"><div class="l">ចំណូល</div><div class="v" id="hInc">$0</div></div>
-          <div class="hbox"><div class="l">ចំណាយ</div><div class="v" id="hExp">$0</div></div>
+          <div class="hbox"><div class="l">ចំណូល</div><div class="v" id="hInc">$0</div><div class="vk" id="hIncK"></div></div>
+          <div class="hbox"><div class="l">ចំណាយ</div><div class="v" id="hExp">$0</div><div class="vk" id="hExpK"></div></div>
         </div>
         <div class="hfoot">
           <span>សល់ពីខែមុន: <b id="hCarry">$0</b></span>
@@ -2074,7 +2076,11 @@ function renderHome(){
   $("hFromIn").max = todayStr().slice(0,7);
   // ធំ = លុយនៅសល់សរុប ; តូច = សមតុល្យខែនេះ
   countUp($("hNet"), carry + net.t);
-  $("hNetDet").textContent = "";
+  // លុយខ្មែរ នៅក្រោមលុយដុល្លារ (តាមអត្រាប្តូរប្រាក់ក្នុងការកំណត់)
+  const toKHR = v => fmtKHR(Math.round(v * KHR_RATE / 100) * 100);
+  $("hNetDet").textContent = toKHR(carry + net.t);
+  $("hIncK").textContent = toKHR(inc.t);
+  $("hExpK").textContent = toKHR(exp.t);
   $("hHave").textContent = fmtUSD(net.t);
   countUp($("hInc"), inc.t);
   countUp($("hExp"), exp.t);
